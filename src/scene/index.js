@@ -2,7 +2,7 @@
 // one part to a frame so that no frame has much to do; every frame then lays the layers over one another.
 import { H, W, horizon, ink, line, measure, screen, size, still } from '../engine/stage.js';
 import { fill, layer, pen, ring, wipe } from '../engine/hand.js';
-import { REACH, arrived, beat, called, clock, now, place, ship, trip } from '../story.js';
+import { REACH, arrived, beat, calledFade, clock, departureFade, now, place, ship, trip } from '../story.js';
 import { drawFleet, resizeFleet, showFleet } from '../hunt/fleet.js';
 import { talking } from '../ui/bubble.js';
 import { showCargo } from './cargo.js';
@@ -55,9 +55,9 @@ export const show = () => {
   screen.clearRect(0, 0, W, H); if (place === 'shore') showShore(); else showHall(); fadeIn();
 };
 const showShore = () => {
-  const put = g => screen.drawImage(g.canvas, 0, 0, W, H), fading = called ? Math.max(0, 1 - (clock - called.at) / .7) : 1;
+  const put = g => screen.drawImage(g.canvas, 0, 0, W, H), fading = calledFade();
   put(back[still.matches ? 0 : Math.floor(beat / 2) % 3]); put(word); if (talking) screen.globalAlpha = .18; put(note); screen.globalAlpha = 1; put(sea);
-  if (trip.fleet) showFleet(fading);
+  if (trip.fleet) showFleet(fading * departureFade());
   if (ship) {
     screen.save(); screen.translate(ship.x, line + 6 * size + Math.sin(clock * 1.5) * 4 * size); screen.scale(ship.way, 1); screen.rotate(Math.sin(clock * 1.1) * .018); screen.globalAlpha = fading;
     screen.drawImage(boat.canvas, -REACH * size, -300 * size, REACH * 2 * size, 345 * size); screen.restore();

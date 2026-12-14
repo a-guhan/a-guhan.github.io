@@ -12,6 +12,13 @@ export const now = () => still.matches ? trip.pose ?? trip.comes + 2.5 : clock -
 export const tick = seconds => { clock += seconds; if (place !== 'shore') dawn += seconds; }; // the voyage waits while we are inside
 export const go = to => { if (to !== place) { place = to; arrived = clock; } };
 export const mood = () => place === 'shrine' ? 'shrine' : trip.mood;
+export const calledFade = () => called ? Math.max(0, 1 - (clock - called.at) / .7) : 1;
+export const departureFade = () => Math.min(1, Math.max(0, (trip.gone - now()) / (trip.gone - trip.leaves)));
+export const voyageMusic = () => {
+  if (place !== 'shore' || still.matches) return 1;
+  const coming = Math.min(1, Math.max(0, (now() - trip.comes) / 2.5));
+  return coming * departureFade() * calledFade();
+};
 export const setBeat = n => { beat = n; };
 export const strike = () => { struck = clock; };
 export const call = (voyage, near = false) => { go('shore'); called = { trip: voyage, at: clock, near }; }; // near: already coming in to anchor

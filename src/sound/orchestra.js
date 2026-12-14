@@ -16,9 +16,10 @@ export const orchestra = ctx => {
     chain(src, node('BiquadFilter', { type, frequency, Q: .5 }), g, water); chain(lfo, node('Gain', { gain: swing })).connect(g.gain); src.start(); lfo.start();
   });
   const far = node('BiquadFilter', { type: 'lowpass', frequency: 1700 }), echo = node('Convolver', { buffer: hall });
-  chain(far, node('StereoPanner', { pan: .45 }), out); chain(far, echo, node('Gain', { gain: .5 }), out);
+  chain(far, node('StereoPanner', { pan: .45 }), out); chain(far, node('Convolver', { buffer: hall }), node('Gain', { gain: .5 }), out);
+  const score = node('Gain', { gain: 1 }); score.connect(out); chain(echo, node('Gain', { gain: .5 }), score);
   // a low, breathing drone under everything, like a tanpura heard through a wall
-  const under = node('Gain', { gain: 1 }); under.connect(out); under.connect(echo);
+  const under = node('Gain', { gain: 1 }); under.connect(score); under.connect(echo);
   [[130.8, .02, .05], [196.2, .011, .037], [261.6, .008, .063]].forEach(([frequency, level, speed]) => {
     const o = node('Oscillator', { frequency }), g = node('Gain', { gain: level }), lfo = node('Oscillator', { frequency: speed });
     chain(o, g, under); chain(lfo, node('Gain', { gain: level * .5 })).connect(g.gain); o.start(); lfo.start();
@@ -32,15 +33,15 @@ export const orchestra = ctx => {
   };
   const templePan = node('StereoPanner', { pan: -.18 });
   const templeTone = node('BiquadFilter', { type: 'lowpass', frequency: 3800, Q: .35 });
-  chain(templeTone, templePan, out);
+  chain(templeTone, templePan, score);
   const stages = Object.fromEntries(Object.entries(MUSIC).map(([name, m]) => {
     const g = node('Gain', { gain: 0 });
-    g.connect(m.rhythm ? templeTone : out);
+    g.connect(m.rhythm ? templeTone : score);
     chain(g, node('Gain', { gain: m.rhythm ? .37 : .5 }), echo);
     return [name, { ...m, name, g, sound: m.string && pluck(m.root, m.string),
       next: m.rest ? ctx.currentTime + 20 : 0, until: -999, line: 0, cycle: 0, chant: 0 }];
   }));
-  let playing = null;
+  let playing = null, level = 1;
   const note = (st, step, at, long, was = step) => { // was: the step before, which a vina slides from
     const ratio = 2 ** (st.cents[step] / 1200), g = node('Gain', { gain: 0 }); g.connect(st.g);
     if (st.bars) { // wooden bars, struck softly
@@ -147,6 +148,10 @@ export const orchestra = ctx => {
       const at = ctx.currentTime;
       templePan.pan.setTargetAtTime(.55 * Math.sin(-.35 - yaw), at, .13);
       templeTone.frequency.setTargetAtTime(3100 + 800 * Math.cos(-.35 - yaw), at, .13);
+    },
+    musicLevel(to) {
+      if (to === level) return;
+      level = to; score.gain.setTargetAtTime(to, ctx.currentTime, .035);
     },
     mood(name) { // the old music sinks as the new one rises
       if (playing?.name === name) return; const at = ctx.currentTime; playing = stages[name]; playing.next = Math.max(playing.next, at + 1);

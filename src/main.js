@@ -8,7 +8,7 @@ import { build, drawSome, redraw, show } from './scene/index.js';
 import { writeNow } from './scene/lettering.js';
 import { drift, gaze, turned } from './scene/shrine/look.js';
 import { band, heard, row, toll } from './sound/index.js';
-import { beat, call, clock, mood, now, place, setBeat, ship, steer, tick, trip } from './story.js';
+import { beat, call, clock, mood, now, place, setBeat, ship, steer, tick, trip, voyageMusic } from './story.js';
 import './ui/book.js';
 import { quiet, showTalk } from './ui/bubble.js';
 import { $, el } from './ui/dom.js';
@@ -25,9 +25,10 @@ const turn = to => { setNight(to); document.documentElement.style.colorScheme = 
 
 const follow = () => { // when another voyage begins, its music and its sky come with it
   const moved = place !== here; if (moved) { here = place; crossed(); }
+  const chart = mapOpen(); band?.musicLevel(chart ? 1 : voyageMusic());
   if (trip === last && !moved) return false;
   const sails = trip !== last; last = trip;
-  if (band && !mapOpen()) band.mood(mood());
+  if (band && !chart) band.mood(mood());
   if (band && place === 'shrine') band.cue('shrine', 60); // not again at once for someone going in and out
   if (!sails) return true;
   if (band && trip === FESTIVAL) band.cue(trip.mood);
