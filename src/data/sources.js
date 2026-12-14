@@ -30,5 +30,11 @@ export const SOURCES = {
   'lobu-tua': { title: 'Wikipedia, Lobu Tua inscription', url: 'https://en.wikipedia.org/wiki/Lobu_Tua_Inscription', summary: true },
   borobudur: { title: 'Wikipedia, Borobudur ship', url: 'https://en.wikipedia.org/wiki/Borobudur_ship', summary: true },
   flag: { title: 'Wikipedia, flag of the Cholas', url: 'https://en.wikipedia.org/wiki/Flag_of_Chola', summary: true },
+  'temple-pay-list': { title: 'South Indian Inscriptions, vol. II, no. 66 (DHARMA)', url: 'https://dharmalekha.info/south-indian-inscriptions/02-3#SIIv02p0i0066' },
+  'hymn-inscription': { title: 'South Indian Inscriptions, vol. II, no. 65 (DHARMA)', url: 'https://dharmalekha.info/south-indian-inscriptions/02-3' },
+  'ignca-temple': { title: 'IGNCA, Brhadisvara Temple, Tanjavur', url: 'https://ignca.gov.in/divisionss/janapada-sampada/kshetra-sampada/brhadisvara/' },
+  'asi-murals': { title: 'Archaeological Survey of India, Ancient India no. 22', url: 'https://ignca.gov.in/Asi_data/56222.pdf#page=143' },
+  'mural-study': { title: 'P. S. Sriraman, Chola Murals (Archaeological Survey of India)', url: 'https://books.google.com/books?id=_OhRAQAAMAAJ' },
+  'chola-murals': { title: 'C. Sivakumar, The Excellence of Thanjavur Chola Period Mural Paintings (IGNCA)', url: 'https://ignca.gov.in/invitations/20022019_Concept_Thanjavur_Mural_Paintings.pdf' },
   brihadisvara: { title: 'Wikipedia, Brihadisvara Temple', url: 'https://en.wikipedia.org/wiki/Brihadisvara_Temple', summary: true },
 };

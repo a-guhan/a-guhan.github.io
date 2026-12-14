@@ -1,10 +1,13 @@
 // Everyone who can be touched, back to front: what they say they are doing, and the box round them as [x, y, width, height] (the last two before scaling).
+import { MURALS } from '../data/murals.js';
 import { H, W, horizon, line, size, still } from '../engine/stage.js';
 import { divers, given, phase } from '../scene/divers.js';
 import { leap, shoal, whereFish } from '../scene/fish.js';
 import { KING } from '../scene/king.js';
 import { raftAt } from '../scene/raft.js';
-import { spots, folk } from '../scene/shrine.js';
+import { project, turnTo, EAST, NORTH, SOUTH, WEST } from '../scene/shrine/look.js';
+import { muralBox } from '../scene/shrine/murals.js';
+import { folk, spots } from '../scene/shrine/walls.js';
 import { clock, go, now, place, ship, trip } from '../story.js';
 
 const area = (x0, y0, x1, y1) => [(x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / size, (y1 - y0) / size];
@@ -33,16 +36,24 @@ const shore = [
   }, box: () => [W * d.x, H * d.y - 32 * size, 100, 92] })),
 ];
 const round = ([x, y], s, w, h, up = 0) => [x, y - (h / 2 + up) * s, w * s / size, h * s / size]; // a box standing on a spot
+const onWall = (wall, where, who) => ({ ...who, box: () => project(wall, where()), focus: () => turnTo(wall, where()[0]), turn: () => turnTo(wall, where()[0]) }); // out of sight until we look that way
 const shrine = [
   { name: 'Temple hall', subject: 'Temple', says: () => ['உள்ளே வருக', 'Come in: these are my stones'], box: () => area(0, 0, W, H) },
-  { name: 'Shiva', says: () => ['பெருவுடையார்: இலிங்க வடிவில் சிவன்', 'Peruvudaiyar, the great lord: Shiva as the linga'], box: () => round(spots().linga, spots().a, 120, 190) },
-  { name: 'Nataraja', says: () => ['நான் ஆடவல்லான்', 'I am Adavallan, the one who dances'], box: () => round(spots().nataraja, folk(), 120, 150) },
-  { name: 'Priest', says: () => ['தீபம் காட்டுகிறேன்', 'I am offering the light'], box: () => round(spots().priest, spots().a, 44, 110) },
-  ...[0, 1].map(i => ({ name: 'Lamp', says: () => ['அணையா விளக்கு', 'I am kept burning'], box: () => round(spots().lamps[i], spots().a, 40, 80) })),
-  { name: 'Nandi', says: () => ['என் இறைவனை நோக்கி அமர்ந்திருக்கிறேன்', 'I sit facing my lord'], box: () => round(spots().nandi, folk(), 170, 115) },
-  { name: 'Singers', says: () => ['ஓம் நமசிவாய பாடுகிறோம்', 'We are singing Om Namasivaya'], box: () => round(spots().singers, folk(), 170, 110, -18) },
-  { name: 'Dancer', says: () => ['இறைவன் முன் ஆடுகிறேன்', 'I am dancing before the god'], box: () => round(spots().dancer, folk(), 80, 105) },
-  { name: 'Devotees', says: () => ['கைகூப்பி வணங்குகிறோம்', 'We are praying with joined hands'], box: () => { const s = folk(); return round(spots().devotees, s, Math.min(W / s, 800), 66); } },
+  onWall(WEST, () => round(spots().linga, spots().a, 120, 190), { name: 'Shiva', says: () => ['பெருவுடையார்: இலிங்க வடிவில் சிவன்', 'Peruvudaiyar, the great lord: Shiva as the linga'] }),
+  onWall(WEST, () => round(spots().nataraja, folk(), 120, 150), { name: 'Nataraja', says: () => ['நான் ஆடவல்லான்', 'I am Adavallan, the one who dances'] }),
+  onWall(WEST, () => round(spots().priest, spots().a, 44, 110), { name: 'Priest', says: () => ['தீபம் காட்டுகிறேன்', 'I am offering the light'] }),
+  ...[0, 1].map(i => onWall(WEST, () => round(spots().lamps[i], spots().a, 40, 80), { name: 'Lamp', says: () => ['அணையா விளக்கு', 'I am kept burning'] })),
+  onWall(WEST, () => round(spots().singers, folk(), 200, 110, -18), { name: 'Singers', says: () => ['பாடியும் இசைத்தும் இறைவனைப் போற்றுகிறோம்', 'We are singing and playing for the god'] }),
+  onWall(WEST, () => round(spots().dancer, folk(), 80, 105), { name: 'Dancer', says: () => ['இறைவன் முன் ஆடுகிறேன்', 'I am dancing before the god'] }),
+  onWall(WEST, () => { const s = folk(); return round(spots().devotees, s, Math.min(W / s, 800), 66); }, { name: 'Devotees', says: () => ['கைகூப்பி வணங்குகிறோம்', 'We are praying with joined hands'] }),
+  ...MURALS.map((mural, i) => onWall(NORTH, () => {
+    const [x, y, w, h] = muralBox(i);
+    return [x, y + 10, w / size, (h + 20) / size];
+  }, { name: mural.en, says: () => [mural.ta, mural.en] })),
+  onWall(EAST, () => round(spots().nandi, folk(), 200, 205), { name: 'Nandi', says: () => ['என் இறைவனை நோக்கி அமர்ந்திருக்கிறேன்', 'I sit facing my lord'] }),
+  onWall(SOUTH, () => round(spots().karanas, spots().a, W < 640 ? 350 : 415, 112), { name: 'Carved dancers', says: () => ['மேல்தளப் பாதையில் எங்களைச் செதுக்கினர்', 'We are carved in the passage upstairs'] }),
+  onWall(SOUTH, () => round(spots().letters, spots().a, 380, 98), { name: 'Inscription', says: () => ['கோயில் சுவரே ஏடு', 'These walls are the temple’s book'] }),
+  onWall(SOUTH, () => round(spots().king, folk(), 80, 170), { name: 'Rajaraja', subject: 'King', says: () => ['நான் எழுப்பிய கோயிலில் நிற்கிறேன்', 'I am standing in the temple I built'] }),
 ];
 const within = (where, people) => people.map(who => ({ ...who, place: where, box: () => place === where ? who.box() : null }));
 export const cast = [...within('shore', shore), ...within('shrine', shrine)];

@@ -1,7 +1,9 @@
 // The history must stay whole as it grows: every fact findable, sourced and in both languages.
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { FACTS, SUBJECTS } from '../src/data/facts/index.js';
+import { MURALS, muralImage } from '../src/data/murals.js';
 import { MUSIC } from '../src/data/music.js';
 import { LEGS, PLACES, WAYS } from '../src/data/places.js';
 import { SOURCES } from '../src/data/sources.js';
@@ -23,4 +25,12 @@ test('voyages have music and are told in order', () => {
 });
 test('places have music and known routes', () => {
   for (const p of PLACES) { assert.ok(MUSIC[p.mood], p.id); if (p.way) for (const leg of LEGS[p.way] || [p.way]) assert.ok(WAYS[leg], `${p.id}: ${leg}`); }
+});
+
+test('each mural has a local reproduction, a discoverable fact and a related fact', () => {
+  for (const mural of MURALS) {
+    assert.ok(existsSync(muralImage(mural)), mural.id);
+    assert.ok(FACTS.some(f => f.about === mural.en), mural.id);
+    assert.ok(FACTS.some(f => f.id === mural.related && f.about !== mural.en), mural.id);
+  }
 });

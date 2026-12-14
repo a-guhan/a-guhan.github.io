@@ -32,7 +32,7 @@ const gate = (g, x, y, w, tiers) => { // a gopuram, with its barrel roof
 };
 
 export const drawCoast = (g, k) => {
-  flames.clear(); const u = size, slim = W < 640;
+  flames.clear(g); const u = size, slim = W < 640;
   const land = (a, b, high) => { // low ground, with a line of sand at the water
     const q = []; for (let i = 0; i <= 14; i++) { const t = i / 14; q.push([W * (a + (b - a) * t), horizon + 5 - Math.min(1, Math.min(t, 1 - t) * 9) * (high + Math.sin(i * 1.9 + a * 9) * 1.2) * u]); }
     crayon(g, q, ink.mint, { angle: .25, gap: 6 * u, width: 4.5 * u, slip: 1.5 }); pen(g, q, { width: 1.8, wob: .7 });

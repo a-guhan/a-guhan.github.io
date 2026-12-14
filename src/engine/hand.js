@@ -8,7 +8,7 @@ export const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(see
 
 export const near = n => (rnd() - .5) * 2 * n;
 
-export const layer = (w, h) => { const c = document.createElement('canvas'); c.width = w * D; c.height = h * D; const g = c.getContext('2d'); g.scale(D, D); g.lineCap = g.lineJoin = 'round'; return g; };
+export const layer = (w, h, fine = D) => { const c = document.createElement('canvas'); c.width = w * fine; c.height = h * fine; const g = c.getContext('2d'); g.scale(fine, fine); g.lineCap = g.lineJoin = 'round'; return g; };
 
 export const wipe = g => { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, g.canvas.width, g.canvas.height); g.restore(); };
 

@@ -1,12 +1,12 @@
 // Oil lamps: placed while a scene is drawn, then lit over it, flickering.
-import { D, night, size } from './stage.js';
+import { night, size } from './stage.js';
 import { curve, fill, ring } from './hand.js';
 
 export const lampSet = () => {
-  const lamps = [];
+  const lamps = []; let back = null; // back: from the canvas to where its scene is drawn
   return {
-    clear() { lamps.length = 0; },
-    lamp(g, x, y, big = 1) { const m = g.getTransform(); lamps.push([(m.a * x + m.c * y + m.e) / D, (m.b * x + m.d * y + m.f) / D, big]); },
+    clear(g) { lamps.length = 0; back = g.getTransform().inverse(); },
+    lamp(g, x, y, big = 1) { const p = back.multiply(g.getTransform()).transformPoint({ x, y }); lamps.push([p.x, p.y, big]); },
     light(g, t, byDay = false) { // temple lamps burn all day; the town's only after dark
       if (!night && !byDay) return;
       lamps.forEach(([x, y, big], i) => {

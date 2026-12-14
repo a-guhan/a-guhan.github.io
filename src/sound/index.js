@@ -1,4 +1,5 @@
 // Sound is made in the browser, not played from files. Browsers stay silent until the first click, tap or key.
+import { gaze } from '../scene/shrine/look.js';
 import { VOLUME } from '../data/music.js';
 import { W } from '../engine/stage.js';
 import { keep, recall } from '../engine/store.js';
@@ -14,7 +15,7 @@ export const toll = () => { strike(); if (heard()) band.bell(); };
 
 const start = async () => {
   const { orchestra } = await import('./orchestra.js');
-  band = orchestra(audio); band.mood(mood()); if (place === 'shrine') band.cue('shrine'); setInterval(() => heard() && band.play(), 400); audio.onstatechange = tell;
+  band = orchestra(audio); band.mood(mood()); if (place === 'shrine') { band.turn(gaze()); band.cue('shrine'); } setInterval(() => heard() && band.play(), 400); audio.onstatechange = tell;
 };
 const listen = async () => {
   audio ??= new AudioContext(); const awake = audio.resume(); // asked again at every touch: a key like Escape does not count as one, and leaves it waiting

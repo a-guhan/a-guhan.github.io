@@ -1,5 +1,6 @@
 // The palm-leaf book: found facts are written in, the rest are blank leaves with a hint.
 import { FACTS, SUBJECTS } from '../data/facts/index.js';
+import { MURALS, muralCredit } from '../data/murals.js';
 import { PLACES } from '../data/places.js';
 import { SOURCES } from '../data/sources.js';
 import { VOYAGES } from '../data/voyages.js';
@@ -22,7 +23,21 @@ let all = false;
 
 const leaf = (f, go) => {
   const li = el('li', '', { className: leaves.has(f.id) ? 'leaf' : 'leaf faint' }), b = button(() => go(f)), from = el('a', SOURCES[f.source].title, { className: 'source' });
-  b.append(el('span', f.ta, { lang: 'ta' }), el('span', f.en)); from.href = SOURCES[f.source].url; li.append(b, from); return li;
+  b.append(el('span', f.ta, { lang: 'ta' }), el('span', f.en));
+  from.href = SOURCES[f.source].url;
+  li.append(b, from);
+  const mural = MURALS.find(m => m.en === f.about);
+  if (mural) {
+    const credit = el('a', 'Museum reproduction · Rainer Halama / Wikimedia Commons', { className: 'source artwork' });
+    credit.href = muralCredit(mural);
+    const related = FACTS.find(entry => entry.id === mural.related);
+    const title = SUBJECTS.find(subject => subject.key === related.about);
+    const visit = button(() => seek(related.about, all || leaves.has(related.id) ? related : undefined));
+    visit.className = 'related';
+    visit.append(el('span', title.ta, { lang: 'ta' }), ' · Related: ' + title.en);
+    li.append(credit, visit);
+  }
+  return li;
 };
 const blank = (n, s) => {
   const li = el('li', '', { className: 'leaf blank' }), b = button(s.hint);

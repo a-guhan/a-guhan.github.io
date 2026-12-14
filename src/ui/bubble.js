@@ -58,7 +58,7 @@ new ResizeObserver(() => { wide = bubble.offsetWidth; tall = bubble.offsetHeight
 const follow = () => cast.forEach(who => { // keep each button, and the bubble, with its owner
   if (who.button.hidden !== (who.place !== place)) who.button.hidden = !who.button.hidden;
   const at = who.box(), style = who.button.style, set = (name, value) => { if (who[name] !== value) style[name] = who[name] = value; };
-  set('pointerEvents', at ? '' : 'none'); if (!at) return;
+  set('pointerEvents', at ? '' : 'none'); if (!at) { if (talking === who && place !== 'shore') bubble.classList.remove('on'); return; }
   const w = Math.round(Math.max(44, at[2] * size)), h = Math.round(Math.max(44, at[3] * size));
   set('width', w + 'px'); set('height', h + 'px'); set('transform', `translate(${(at[0] - w / 2).toFixed(1)}px, ${(at[1] - h / 2).toFixed(1)}px)`);
   if (talking !== who) return;

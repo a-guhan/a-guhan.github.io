@@ -30,7 +30,16 @@ export const orchestra = ctx => {
     for (let i = size; i < d.length; i++) d[i] = hold * (d[i - size] * .5 + d[i - size + 1] * .5);
     const top = d.reduce((m, v) => Math.max(m, Math.abs(v)), 0); for (let i = 0; i < d.length; i++) d[i] *= Math.min(1, (d.length - i) / rate) / top; return b;
   };
-  const stages = Object.fromEntries(Object.entries(MUSIC).map(([name, m]) => { const g = node('Gain', { gain: 0 }); g.connect(out); chain(g, node('Gain', { gain: .5 }), echo); return [name, { ...m, name, g, sound: m.string && pluck(m.root, m.string), next: m.rest ? ctx.currentTime + 20 : 0, until: -999, line: 0 }]; }));
+  const templePan = node('StereoPanner', { pan: -.18 });
+  const templeTone = node('BiquadFilter', { type: 'lowpass', frequency: 3800, Q: .35 });
+  chain(templeTone, templePan, out);
+  const stages = Object.fromEntries(Object.entries(MUSIC).map(([name, m]) => {
+    const g = node('Gain', { gain: 0 });
+    g.connect(m.rhythm ? templeTone : out);
+    chain(g, node('Gain', { gain: m.rhythm ? .37 : .5 }), echo);
+    return [name, { ...m, name, g, sound: m.string && pluck(m.root, m.string),
+      next: m.rest ? ctx.currentTime + 20 : 0, until: -999, line: 0, cycle: 0, chant: 0 }];
+  }));
   let playing = null;
   const note = (st, step, at, long, was = step) => { // was: the step before, which a vina slides from
     const ratio = 2 ** (st.cents[step] / 1200), g = node('Gain', { gain: 0 }); g.connect(st.g);
@@ -75,33 +84,80 @@ export const orchestra = ctx => {
     return at;
   };
   const thump = (st, at, kind) => { // 1, 0: frame drum, low and rim. 2: big drum. 3, 4: the small waisted drum, whose pitch bends
-    if (kind > 1) { const [a, b, loud, dies] = [, , [96, 64, .2, .5], [250, 300, .06, .16], [215, 330, .075, .26]][kind], o = node('Oscillator', { frequency: a }), g = node('Gain', { gain: 0 }); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(loud * (st.soft || 1), at + .006); g.gain.exponentialRampToValueAtTime(.0001, at + dies); o.frequency.setValueAtTime(a, at); o.frequency.exponentialRampToValueAtTime(b, at + dies * .7); chain(o, g, st.g); o.start(at); o.stop(at + dies + .05); return; }
     const deep = kind;
     const o = node('Oscillator', { frequency: deep ? 112 : 260 }), g = node('Gain', { gain: 0 }); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(deep ? .2 : .06, at + .005); g.gain.exponentialRampToValueAtTime(.0001, at + (deep ? .34 : .09)); o.frequency.setValueAtTime(deep ? 112 : 260, at); o.frequency.exponentialRampToValueAtTime(deep ? 62 : 210, at + .12); chain(o, g, st.g); o.start(at); o.stop(at + .4);
   };
-  const rarely = st => { // a song, or one line on the vina, and then a long rest
-    const start = st.next; let at = start, was;
-    if (st.song) {
-      at = sing(st, start); const beats = (at - start) / st.beat;
-      for (let b = 0; b < beats; b += 4) note(st, b % 8 ? 5 : 2, start + b * st.beat, 2);
-      for (let b = 0; b < beats; b += 8) st.drum.forEach(([q, kind]) => thump(st, start + (b + q) * st.beat, kind));
-    } else { for (const [step, long] of st.lines[st.line]) { note(st, step, at, long, was); was = step; at += long * st.beat; } st.line = (st.line + 1) % st.lines.length; }
+  // The lower drum has a round low head and a firmer edge. The higher
+  // hourglass drum has a short skin attack and a small upward pitch bend.
+  const skin = (st, at, kind, accent) => {
+    const low = kind === 2, rim = kind === 5;
+    const base = low ? 93 : rim ? 146 : kind === 3 ? 238 : 285;
+    const length = low ? .48 : rim ? .22 : .17;
+    const strike = node('Gain', { gain: 0 });
+    strike.gain.setValueAtTime(0, at);
+    strike.gain.linearRampToValueAtTime(accent * (low ? .28 : .18), at + .006);
+    strike.gain.exponentialRampToValueAtTime(.0001, at + length);
+    strike.connect(st.g);
+    for (const [ratio, gain] of [[1, .7], [1.99, .24], [3.04, .08], [4.18, .035]]) {
+      const tone = node('Oscillator', { frequency: base * ratio });
+      tone.frequency.setValueAtTime(base * ratio, at);
+      tone.frequency.exponentialRampToValueAtTime(base * ratio * (low || rim ? .91 : 1.08), at + length / 2);
+      chain(tone, node('Gain', { gain }), strike);
+      tone.start(at); tone.stop(at + length);
+    }
+    const attack = node('BufferSource', { buffer: noise }), touch = node('Gain', { gain: .34 });
+    touch.gain.setValueAtTime(.34, at);
+    touch.gain.exponentialRampToValueAtTime(.005, at + .038);
+    chain(attack, node('BiquadFilter', { type: 'bandpass', frequency: rim ? 1200 : 780, Q: 1 }), touch, strike);
+    attack.start(at, Math.random() * 5, .045);
+  };
+  const temple = st => {
+    const start = st.next, cycle = st.cycle++;
+    if (start >= st.chant && start > st.until) {
+      st.until = sing(st, start + st.beat * 2) + 1;
+      const [least, most] = st.song.rest;
+      st.chant = st.until + least + Math.random() * (most - least);
+    }
+    const singing = start < st.until;
+    for (const [pulse, kind, accent] of st.rhythm[cycle % st.rhythm.length]) {
+      skin(st, start + pulse * st.beat, kind, accent * (singing ? .75 : 1));
+    }
+    if (!singing && cycle % 3 === 1) {
+      const line = st.lines[st.line++ % st.lines.length];
+      breathe(st, line, start);
+      note(st, line[0][0], start, 1.5);
+      note(st, line[4][0], start + 4 * st.beat, 1.5);
+    }
+    st.next = start + st.beat * 8;
+  };
+  const rarely = st => {
+    let at = st.next, was;
+    for (const [step, long] of st.lines[st.line]) { note(st, step, at, long, was); was = step; at += long * st.beat; }
+    st.line = (st.line + 1) % st.lines.length;
     const [least, most] = st.rest; st.until = at + 1; st.next = at + least + Math.random() * (most - least);
   };
   return {
     out,
     cue(name, gap = 0) { // this music is wanted now: it need not wait, unless it was heard less than `gap` seconds ago
-      const st = stages[name]; if (st.rest && ctx.currentTime > st.until + gap) st.next = 0;
+      const st = stages[name]; if (ctx.currentTime <= st.until + gap) return;
+      if (st.song) st.chant = 0;
+      else if (st.rest) st.next = 0;
+    },
+    turn(yaw) {
+      const at = ctx.currentTime;
+      templePan.pan.setTargetAtTime(.55 * Math.sin(-.35 - yaw), at, .13);
+      templeTone.frequency.setTargetAtTime(3100 + 800 * Math.cos(-.35 - yaw), at, .13);
     },
     mood(name) { // the old music sinks as the new one rises
       if (playing?.name === name) return; const at = ctx.currentTime; playing = stages[name]; playing.next = Math.max(playing.next, at + 1);
-      for (const st of Object.values(stages)) { const q = st.g.gain; q.cancelScheduledValues(at); q.setValueAtTime(q.value, at); q.linearRampToValueAtTime(st === playing ? 1 : 0, at + 3.5); }
+      for (const st of Object.values(stages)) { const q = st.g.gain; q.cancelScheduledValues(at); q.setValueAtTime(q.value, at); q.linearRampToValueAtTime(st === playing ? 1 : 0, at + (st.rhythm ? 1.25 : 3.5)); }
       under.gain.cancelScheduledValues(at); under.gain.setValueAtTime(under.gain.value, at); under.gain.linearRampToValueAtTime(playing.drone, at + 3.5);
       water.gain.cancelScheduledValues(at); water.gain.setValueAtTime(water.gain.value, at); water.gain.linearRampToValueAtTime(playing.sea ?? 1, at + 2);
     },
     play(until = ctx.currentTime + 1.5) { // keep a phrase or so written ahead
       const st = playing; if (!st) return; if (st.next < ctx.currentTime) st.next = ctx.currentTime + .1;
       while (st.next < until) {
+        if (st.rhythm) { temple(st); continue; }
         if (st.rest) { rarely(st); continue; }
         const start = st.next, line = st.lines[st.line], beats = line.reduce((sum, [, long]) => sum + long, 0); let at = start, was;
         for (const [step, long] of line) { note(st, step, at, long, was); was = step; if (st.bars && step + 1 < st.cents.length) note(st, step > 2 ? step - 2 : step + 2, at + st.beat / 2, 1); at += long * st.beat; }
