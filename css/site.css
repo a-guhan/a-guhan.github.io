@@ -1,0 +1,66 @@
+@font-face { font-family: Kavivanar; src: url(../assets/kavivanar-tamil.woff2) format("woff2"); font-display: swap; unicode-range: U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC; }
+@font-face { font-family: Kavivanar; src: url(../assets/kavivanar-latin.woff2) format("woff2"); font-display: swap; unicode-range: U+0000-00FF, U+2000-206F; }
+:root { color-scheme: light dark; }
+body { display: grid; place-items: center; min-height: 100vh; min-height: 100svh; margin: 0; overflow-x: clip; background: light-dark(#fff, #14102e); }
+main { position: relative; overflow: clip; width: 100%; max-width: 80rem; height: clamp(25rem, 84vh, 46rem); }
+canvas { display: block; width: 100%; height: 100%; mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); } /* ships fade in and out at the sides */
+h1, #told { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); } /* read aloud; the canvas draws it */
+button { position: absolute; top: 0; left: 0; padding: 0; border: 0; border-radius: 1rem; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 3px dashed light-dark(#6b3df0, #ffc441); }
+.tool { left: auto; right: max(.75rem, 3%); width: 2.75rem; height: 2.75rem; color: light-dark(#2b1d5e, #f6efff); }
+#sky { right: calc(max(.75rem, 3%) + 2.9rem); }
+#book { right: calc(max(.75rem, 3%) + 5.8rem); }
+#facts > p { margin: .4rem 0; } #facts .tally { display: flex; align-items: center; gap: .8rem; } #bar { flex: 1; height: .7rem; accent-color: light-dark(#6b3df0, #ffc441); }
+#facts .acts { display: flex; flex-wrap: wrap; gap: .5rem; } #facts .acts button { position: static; min-height: 2.75rem; padding: .3rem .9rem; border: 2px solid light-dark(#6b3df0, #ffc441); border-radius: 1.3rem; font: inherit; color: inherit; } #facts .acts [hidden] { display: none; }
+#facts h3 { margin: 1.1rem 0 .4rem; font-weight: 400; font-size: 1.2rem; color: light-dark(#6b3df0, #ffc441); } #facts ul { display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none; }
+.leaf { padding: .45rem 2.6rem; border-radius: .7rem / 50%; background: radial-gradient(circle at 1.3rem 50%, light-dark(#7a5217, #14102e) .22rem, transparent .26rem), radial-gradient(circle at calc(100% - 1.3rem) 50%, light-dark(#7a5217, #14102e) .22rem, transparent .26rem), light-dark(#f7e3b0, #4b3a1d); }
+.leaf button { position: static; width: 100%; min-height: 2.5rem; padding: .2rem 0; font: inherit; color: inherit; text-align: left; } .leaf button span { display: block; } .leaf button span[lang] { color: light-dark(#a8173a, #ffb3cf); }
+.leaf.blank { background-color: light-dark(#fbf3dd, #2c2440); } .leaf.blank button { opacity: .85; } .leaf.blank small { display: block; } .leaf.faint { background-color: transparent; outline: 2px dashed light-dark(#c9a45a, #7d6a3f); outline-offset: -2px; }
+.source { font: .8rem/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; } a.source, .source a { color: inherit; }
+#count { position: absolute; right: -.1rem; bottom: 0; min-width: 1.15rem; padding: 0 .25rem; box-sizing: border-box; border-radius: 1rem; background: light-dark(#e8274b, #ffc441); color: light-dark(#fff, #14102e); font: 600 .72rem/1.15rem -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-align: center; } #count:empty { display: none; }
+#says small, #tells small { display: block; margin-top: .3rem; color: light-dark(#7a5200, #ffc441); }
+#map { right: calc(max(.75rem, 3%) + 8.7rem); }
+#lore { right: calc(max(.75rem, 3%) + 11.6rem); }
+#chart, #facts {
+  position: absolute; z-index: 3; inset: 0 0 0 auto; width: min(37rem, 100%); box-sizing: border-box; overflow-y: auto; padding: 1rem 1.2rem 1.2rem;
+  border: 2.5px solid light-dark(#2b1d5e, #f6efff); border-radius: 1.8rem 1.3rem 2rem 1.2rem / 1.3rem 1.9rem 1.3rem 1.8rem;
+  background: light-dark(#fff, #14102e); color: light-dark(#2b1d5e, #f6efff); font: 1rem/1.35 Kavivanar, cursive;
+}
+:is(#chart, #facts) h2 { margin: 0 3rem .5rem 0; font-weight: 400; font-size: 1.1rem; line-height: 1.25; } :is(#chart, #facts) h2 b { display: block; font-weight: 400; font-size: 1.45rem; color: light-dark(#e8274b, #ff8fbc); }
+:is(#chart, #facts) .shut { top: .6rem; right: .7rem; left: auto; width: 2.75rem; height: 2.75rem; font: 1.7rem/1 Kavivanar, cursive; color: inherit; }
+#chart svg { display: block; width: 100%; border-radius: 1rem; background: light-dark(#e3f4f8, #1b2350); }
+#chart .land { fill: light-dark(#fdf0cf, #3a2f5e); stroke: currentColor; stroke-width: 2; stroke-linejoin: round; } #chart .hatch { fill: url(#hatch); }
+#chart .way { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 1 9; } #chart .way.hot { stroke-width: 6; animation: sail 1s linear infinite; }
+@keyframes sail { to { stroke-dashoffset: -20; } } @media (prefers-reduced-motion: reduce) { #chart .way.hot { animation: none; } }
+#chart .pin { cursor: pointer; } #chart .pin circle:last-of-type { stroke: light-dark(#2b1d5e, #f6efff); stroke-width: 2.5; } #chart .pin.hot circle:last-of-type { stroke-width: 6; }
+#chart .pin text { font-size: 21px; fill: currentColor; paint-order: stroke; stroke: light-dark(#fff, #14102e); stroke-width: 5; stroke-linejoin: round; }
+#tells { min-height: 6.2rem; margin: .7rem 0; padding: .6rem .9rem; border-left: 0; border-radius: 1rem; background: light-dark(#fff3d6, #241c4c); } #tells b { display: block; font-weight: 400; font-size: 1.2rem; color: light-dark(#6b3df0, #ffc441); } #tells p { margin: .15rem 0 0; }
+#places { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+#places button { position: static; min-height: 2.75rem; padding: .3rem .8rem; border: 2px solid var(--c); border-radius: 1.3rem; font: inherit; color: inherit; } #places button[aria-pressed=true] { background: color-mix(in srgb, var(--c) 28%, transparent); }
+#chart .key { display: flex; flex-wrap: wrap; gap: .2rem 1rem; margin: .5rem 0 .7rem; font-size: .92rem; } #chart .key i { display: inline-block; width: .8em; height: .8em; margin-right: .35em; border-radius: 50%; background: var(--c); }
+
+#roll {
+  position: absolute; z-index: 2; top: 3.1rem; right: max(.75rem, 3%); width: min(19rem, 90%); box-sizing: border-box; padding: .9rem .6rem .7rem;
+  border: 2.5px solid light-dark(#2b1d5e, #f6efff); border-radius: 1.8rem 1.3rem 2rem 1.2rem / 1.3rem 1.9rem 1.3rem 1.8rem; box-shadow: 4px 5px 0 light-dark(#ffb31f, #16bccb);
+  background: light-dark(#fff, #14102e); color: light-dark(#2b1d5e, #f6efff); font: 1rem/1.3 Kavivanar, cursive;
+}
+#roll p { margin: 0 .7rem .4rem; } #roll p b { display: block; font-weight: 400; font-size: 1.2rem; color: light-dark(#6b3df0, #ffc441); }
+#roll ul { margin: 0; padding: 0; list-style: none; }
+#roll button { position: static; width: 100%; padding: .45rem .7rem; font: inherit; color: inherit; text-align: left; }
+#roll button:hover { background: light-dark(#ffb31f33, #16bccb33); }
+#roll button b { font-weight: 400; font-size: 1.1rem; color: light-dark(#e8274b, #ff8fbc); } #roll small { display: block; font-size: .9rem; }
+.tool svg { display: block; width: 2rem; margin: auto; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.tool .ink { fill: light-dark(#ffb31f, #ffc441); }
+.tool[aria-pressed=true] .off, .tool[aria-pressed=false] .on { display: none; }
+#says {
+  position: absolute; top: 0; left: 0; width: max-content; max-width: min(22rem, 90%); padding: .6rem 1.1rem .7rem; box-sizing: border-box; pointer-events: none;
+  border: 2.5px solid light-dark(#2b1d5e, #f6efff); border-radius: 2.2rem 1.6rem 2.4rem 1.4rem / 1.5rem 2.3rem 1.6rem 2.2rem;
+  background: light-dark(#fff, #14102e); color: light-dark(#2b1d5e, #f6efff); box-shadow: 4px 5px 0 light-dark(#ffb31f, #16bccb);
+  font: 1.05rem/1.35 Kavivanar, cursive; text-align: center; opacity: 0; transition: opacity .18s;
+}
+#says.on { opacity: 1; }
+#says canvas { display: block; width: 220px; height: 116px; margin: 0 auto .2rem; }
+@media (max-width: 600px) { #says { font-size: .95rem; padding: .4rem .8rem .5rem; } #says canvas { width: 150px; height: 79px; } #says b { font-size: 1.05rem; } }
+#says b { display: block; font-weight: 400; font-size: 1.2rem; color: light-dark(#e8274b, #ff8fbc); }
+#says i { display: block; font-style: normal; font-size: .95rem; line-height: 1.3; color: light-dark(#6b3df0, #ffc441); }
+#says i + b { margin-top: .35rem; padding-top: .4rem; border-top: 2px dashed light-dark(#ffb31f, #16bccb); }

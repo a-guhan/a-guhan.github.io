@@ -1,0 +1,22 @@
+// Every fact on the site. A new subject gets its own file beside this one, and a line here.
+import seaTrade from './sea-trade.js';
+
+export const FACTS = [...seaTrade];
+
+// Whoever a fact is about, in the order of the book. `ask` is the hint on a blank leaf.
+export const SUBJECTS = [
+  { key: 'Temple', ta: 'பெரிய கோயில்', en: 'The Big Temple', ask: ['கோயிலைத் தொடுங்கள்', 'Touch the temple'] },
+  { key: 'King', ta: 'அரசர்', en: 'The king', ask: ['அரசரைத் தொடுங்கள்', 'Touch the king'] },
+  { key: 'Port', ta: 'நாகப்பட்டினம்', en: 'Nagapattinam port', ask: ['துறைமுகத்தைத் தொடுங்கள்', 'Touch the port on the left'] },
+  { key: 'navay', ta: 'சோழர் நாவாய்', en: 'Chola great ship', ask: ['சோழர் கப்பலைத் தொடுங்கள்', 'Touch the great ship with the tiger sail'] },
+  { key: 'lanka', ta: 'ஈழக் கப்பல்', en: 'Ship to Lanka', ask: ['ஈழக் கப்பலைத் தொடுங்கள்', 'Touch the ship bound for Lanka'] },
+  { key: 'thoni', ta: 'சோழர் தோணி', en: 'Chola thoni', ask: ['தோணியைத் தொடுங்கள்', 'Touch the small boat with rice'] },
+  { key: 'Kattumaram', ta: 'கட்டுமரம்', en: 'Kattumaram', ask: ['கட்டுமரத்தைத் தொடுங்கள்', 'Touch the log raft'] },
+  { key: 'dhow', ta: 'அரேபியர்', en: 'The Arabs', ask: ['அரபுக் கப்பலைத் தொடுங்கள்', 'Touch the ship with horses'] },
+  { key: 'junk', ta: 'சீனர்', en: 'The Chinese', ask: ['சீனக் கப்பலைத் தொடுங்கள்', 'Touch the ship with silk'] },
+  { key: 'outrigger', ta: 'ஸ்ரீவிஜயர்', en: 'Srivijaya', ask: ['ஸ்ரீவிஜயக் கப்பலைத் தொடுங்கள்', 'Touch the ship with camphor'] },
+  { key: 'Pearl diver', ta: 'முத்துக்குளிப்போர்', en: 'Pearl divers', ask: ['முத்துக்குளிப்போரைத் தொடுங்கள்', 'Touch a pearl diver'] },
+  { key: 'Fish', ta: 'மீன்கள்', en: 'The fish', ask: ['துள்ளும் மீனைத் தொடுங்கள்', 'Touch a fish as it leaps'] },
+  { key: 'Sea', ta: 'கடல்', en: 'The sea', ask: ['கடலைத் தொடுங்கள்', 'Touch the open sea'] },
+  { key: 'Sky', ta: 'வானம்', en: 'The sky', ask: ['வானத்தைத் தொடுங்கள்', 'Touch the sky'] },
+];
