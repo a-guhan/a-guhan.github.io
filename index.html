@@ -54,6 +54,10 @@
 <link rel="modulepreload" href="src/ui/panels.js">
 <link rel="modulepreload" href="src/ui/seek.js">
 <link rel="modulepreload" href="src/ui/harbour.js">
+<link rel="modulepreload" href="src/data/facts/big-temple.js">
+<link rel="modulepreload" href="src/engine/lamps.js">
+<link rel="modulepreload" href="src/scene/shrine.js">
+<link rel="modulepreload" href="src/ui/doorway.js">
 </head>
 <body>
   <main>
@@ -62,6 +66,7 @@
     <canvas aria-hidden="true"></canvas>
     <!-- the script adds a button over everyone who can talk -->
     <div id="says" role="status"></div>
+    <button id="leave" type="button" hidden aria-label="Back to the shore">←<span> <span lang="ta">கடற்கரை</span> Back to the shore</span></button>
     <button id="lore" class="tool" type="button" aria-label="The palm-leaf book" aria-expanded="false" aria-controls="facts">
       <svg viewBox="0 0 32 32" aria-hidden="true"><path class="ink" d="M16 8.500C12.500 5.500 8 5.200 4 6v18.500c4-.8 8.500-.4 12 2.500 3.500-2.900 8-3.300 12-2.500V6c-4-.8-8.500-.5-12 2.500Z"/><path d="M16 8.500V27M8 11.500l4 .8M8 16l4 .8M24 11.500l-4 .8M24 16l-4 .8"/></svg>
       <span id="count" aria-hidden="true"></span>

@@ -2,6 +2,7 @@
 import { $ } from './dom.js';
 
 const all = [];
+export const anyOpen = () => all.some(p => p.isOpen);
 export const closePanels = back => all.forEach(p => p.hide(back));
 export const makePanel = (toolId, sheetId, { opened, closed } = {}) => {
   const tool = $(toolId), sheet = $(sheetId); let scroll = 0;

@@ -2,7 +2,7 @@
 // one part to a frame so that no frame has much to do; every frame then lays the layers over one another.
 import { H, W, horizon, ink, line, measure, screen, size, still } from '../engine/stage.js';
 import { fill, layer, pen, ring, wipe } from '../engine/hand.js';
-import { REACH, beat, called, clock, now, ship, trip } from '../story.js';
+import { REACH, arrived, beat, called, clock, now, place, ship, trip } from '../story.js';
 import { drawFleet, resizeFleet, showFleet } from '../hunt/fleet.js';
 import { talking } from '../ui/bubble.js';
 import { showCargo } from './cargo.js';
@@ -14,10 +14,11 @@ import { drawNote, drawWord } from './lettering.js';
 import { drawRaft } from './raft.js';
 import { drawSea } from './sea.js';
 import { drawShip } from './ships/index.js';
+import { drawFolk, drawHall } from './shrine.js';
 import { drawBack } from './sky.js';
 import { drawRing } from './temple.js';
 
-let back, sea, front, word, note, boat, k = 0, todo = [];
+let back, hall = [], people, sea, front, word, note, boat, k = 0, todo = [];
 
 const PARTS = [
   () => { wipe(sea); drawSea(sea, horizon, line, k, clock); drawShine(sea, k, trip.fleet ? 34 : 11); drawRaft(sea, k); },
@@ -34,9 +35,10 @@ const PARTS = [
   },
   () => { if (ship) { wipe(boat); boat.save(); boat.scale(size, size); boat.translate(REACH, 300); drawShip(trip.kind, boat, k, clock, ship.rowing); boat.restore(); } if (trip.fleet) drawFleet(k); },
 ];
+const INSIDE = [() => { wipe(people); drawFolk(people, k); }];
 const finish = () => { todo.forEach(part => part()); todo = []; };
 
-export const redraw = (atOnce = false) => { finish(); k = still.matches ? 0 : beat % 3; todo = PARTS.slice(); if (atOnce) finish(); };
+export const redraw = (atOnce = false) => { finish(); k = still.matches ? 0 : beat % 3; todo = (place === 'shore' ? PARTS : INSIDE).slice(); if (atOnce) finish(); };
 export const drawSome = () => todo.shift()?.();
 
 const showPearls = () => divers.forEach(d => { // the divers' pearls, going aboard
@@ -46,9 +48,19 @@ const showPearls = () => divers.forEach(d => { // the divers' pearls, going aboa
   screen.globalAlpha = 1; pen(screen, ring(...at(u), 9 * size, 12), { close: true, width: 2, wob: 0 });
 });
 
+const showInside = () => {
+  if (!hall.length) hall = [0, 1, 2].map(n => { const g = layer(W, H); drawHall(g, n); return g; });
+  screen.drawImage(hall[still.matches ? 0 : Math.floor(beat / 2) % 3].canvas, 0, 0, W, H); screen.drawImage(people.canvas, 0, 0, W, H);
+};
+const fadeIn = () => { // a moment of plain paper between one place and the other
+  const left = still.matches ? 0 : 1 - (clock - arrived) / .7; if (left <= 0) return;
+  screen.globalAlpha = left; screen.fillStyle = ink.paper; screen.fillRect(0, 0, W, H); screen.globalAlpha = 1;
+};
 export const show = () => {
+  screen.clearRect(0, 0, W, H); if (place === 'shore') showShore(); else showInside(); fadeIn();
+};
+const showShore = () => {
   const put = g => screen.drawImage(g.canvas, 0, 0, W, H), fading = called ? Math.max(0, 1 - (clock - called.at) / .7) : 1;
-  screen.clearRect(0, 0, W, H);
   put(back[still.matches ? 0 : Math.floor(beat / 2) % 3]); put(word); if (talking) screen.globalAlpha = .18; put(note); screen.globalAlpha = 1; put(sea);
   if (trip.fleet) showFleet(fading);
   if (ship) {
@@ -60,9 +72,9 @@ export const show = () => {
 };
 
 export const build = () => { // everything that depends on the size of the window or the time of day
-  measure();
+  measure(); hall = []; // drawn again when next seen
   back = [0, 1, 2].map(n => { const g = layer(W, H); drawBack(g, n); return g; });
-  [sea, front, word, note] = Array.from({ length: 4 }, () => layer(W, H));
+  [sea, front, word, note, people] = Array.from({ length: 5 }, () => layer(W, H));
   boat = layer(REACH * 2 * size, 345 * size); resizeFleet();
   FISH.forEach((colours, i) => { fishes[i] = [0, 1, 2].map(n => { const s = size * 1.05, g = layer(100 * s, 70 * s); g.scale(s, s); drawFish(g, colours, n); return g; }); });
 };

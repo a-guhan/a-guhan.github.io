@@ -1,7 +1,7 @@
 // Find a subject in the scene, sending for its ship if need be, and point it out.
 import { VOYAGES } from '../data/voyages.js';
 import { canvas, still } from '../engine/stage.js';
-import { call, called, now, ship, trip } from '../story.js';
+import { call, called, go, now, place, ship, trip } from '../story.js';
 import { point, quiet, say } from './bubble.js';
 import { cast } from './cast.js';
 import { closePanels } from './panels.js';
@@ -9,8 +9,9 @@ import { closePanels } from './panels.js';
 let waiting = 0;
 export const seek = (key, shown) => { // with a fact, they tell it; without one, they are only ringed
   closePanels(true); clearInterval(waiting); quiet(); canvas.scrollIntoView({ block: 'nearest' });
-  const voyage = VOYAGES.find(v => v.key === key), name = voyage ? 'Ship' : key, from = performance.now();
-  const there = () => !voyage || trip === voyage && !called && ship && (still.matches || now() > trip.stops - 1.2 && now() < trip.leaves + 1);
+  const voyage = VOYAGES.find(v => v.key === key), name = voyage ? 'Ship' : key, from = performance.now(), home = cast.find(c => c.name === name)?.place;
+  if (home && home !== place) go(home);
+  const there = () => place === home && !voyage || voyage && trip === voyage && !called && ship && (still.matches || now() > trip.stops - 1.2 && now() < trip.leaves + 1);
   if (voyage && !there()) call(voyage, true);
   const look = () => {
     const who = there() && cast.find(c => c.name === name && c.box());

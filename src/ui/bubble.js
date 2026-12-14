@@ -5,7 +5,7 @@ import { pen, ring, sow } from '../engine/hand.js';
 import { discover, leaves } from '../hunt/index.js';
 import { person } from '../scene/people.js';
 import { heard, toll } from '../sound/index.js';
-import { beat, clock } from '../story.js';
+import { beat, clock, place } from '../story.js';
 import { cast, subjectOf } from './cast.js';
 import { $, button, el } from './dom.js';
 
@@ -28,6 +28,7 @@ const choose = key => { // an unfound fact if there is one, otherwise the next i
 export const quiet = () => { clearTimeout(hush); bubble.classList.remove('on'); talking = lit = null; };
 // `shown` is a fact picked from the book: it is pointed out in the scene, but showing is not finding.
 export const say = (who, { event, shown } = {}) => {
+  if (who.enter && !shown) { if (heard()) toll(); quiet(); return void who.enter(); }
   if (who.name === 'Temple' && heard()) toll();
   const room = canvas.getBoundingClientRect(), [x, y] = who.box() || [W / 2, H / 2], here = event?.detail ? [event.clientX - room.left, event.clientY - room.top] : [x, y];
   spot = who.says ? null : here; burst = { at: here, from: performance.now() }; lit = shown ? who : null;
@@ -55,19 +56,20 @@ const sparkle = () => { // a small burst where the touch landed
 let wide = 0, tall = 0; // the bubble's size, noted when it changes: asking every frame would force a layout
 new ResizeObserver(() => { wide = bubble.offsetWidth; tall = bubble.offsetHeight; }).observe(bubble);
 const follow = () => cast.forEach(who => { // keep each button, and the bubble, with its owner
+  if (who.button.hidden !== (who.place !== place)) who.button.hidden = !who.button.hidden;
   const at = who.box(), style = who.button.style, set = (name, value) => { if (who[name] !== value) style[name] = who[name] = value; };
   set('pointerEvents', at ? '' : 'none'); if (!at) return;
   const w = Math.round(Math.max(44, at[2] * size)), h = Math.round(Math.max(44, at[3] * size));
   set('width', w + 'px'); set('height', h + 'px'); set('transform', `translate(${(at[0] - w / 2).toFixed(1)}px, ${(at[1] - h / 2).toFixed(1)}px)`);
   if (talking !== who) return;
   const [x, y] = spot ? [spot[0], spot[1] - 22] : [at[0], at[1] - h / 2 - 8];
-  const left = Math.max(8, Math.min(W - wide - 10, x - wide / 2)), top = left + wide > W - 290 ? 54 : 6; // below the tools, when under them
+  const left = Math.max(8, Math.min(W - wide - 10, x - wide / 2)), top = left + wide > W - 290 || place !== 'shore' ? 54 : 6; // below the tools, when under them
   bubble.style.transform = `translate(${left}px, ${Math.max(top, y - tall)}px)`;
 });
 export const showTalk = () => { spotlight(); sparkle(); follow(); if (talking && pair && beat !== sat) sit(); };
 
 for (const who of cast) {
-  who.button = button(event => say(who, { event })); who.button.setAttribute('aria-label', who.says ? who.name + ': what are you doing?' : who.name + ': tell me something');
+  who.button = button(event => say(who, { event })); who.button.setAttribute('aria-label', who.enter ? who.name + ': step inside' : who.says ? who.name + ': what are you doing?' : who.name + ': tell me something');
   who.button.addEventListener('focus', () => { if (who.button.matches(':focus-visible')) who.focus?.(); });
   bubble.before(who.button);
 }

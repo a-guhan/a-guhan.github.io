@@ -2,6 +2,10 @@
 export const SOURCES = {
   kulke: { title: 'Nagapattinam to Suvarnadwipa, eds. Kulke, Kesavapany and Sakhuja', url: 'https://www.cambridge.org/core/books/abs/nagapattinam-to-suvarnadwipa/introduction/92E33FB864A07E5126A79A532CD7E792' },
   sii: { title: 'South Indian Inscriptions, vol. II, ed. Hultzsch', url: 'https://archive.org/details/in.ernet.dli.2015.34589' },
+  'sii-gifts': { title: 'South Indian Inscriptions, vol. II part 1, ed. Hultzsch', url: 'https://archive.org/details/in.ernet.dli.2015.34593' },
+  venkayya: { title: 'V. Venkayya, introduction to the Thanjavur inscriptions', url: 'https://www.whatisindia.com/inscriptions/south_indian_inscriptions/tanjavur_temple/introduction.html' },
+  ignca: { title: 'Indira Gandhi National Centre for the Arts, the Nandi Mandapa', url: 'https://ignca.gov.in/brhadisvaratemple/NANDI_%20MANDAPA/images/Des_Nm.html' },
+  sambandar: { title: 'Sambandar, Tevaram 3.49, translated at Old Tamil Poetry', url: 'https://oldtamilpoetry.com/2018/09/04/thevaram-3-49-1/' },
   leiden: { title: 'Leiden University Library, the Anaimangalam copper plates', url: 'https://digitalcollections.universiteitleiden.nl/view/item/2694123' },
   museum: { title: 'Government Museum, Chennai, on foreign coins', url: 'https://govtmuseumchennai.org/uploads/topics/16527869178965.pdf' },
   smithsonian: { title: 'Smithsonian, on the ships of Siraf', url: 'https://asia-archive.si.edu/wp-content/uploads/2017/10/09Hsieh.pdf' },

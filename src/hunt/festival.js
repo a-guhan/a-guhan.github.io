@@ -3,7 +3,7 @@ import { evening, night, still } from '../engine/stage.js';
 import { recall } from '../engine/store.js';
 import { call, trip } from '../story.js';
 
-export const FESTIVAL = { key: 'festival', kind: null, mood: 'chola', fleet: true, pearls: false, land: [], load: [], lines: [], bells: [1.2, 9, 18], dive: 1, comes: 0, stops: 9, leaves: 26, gone: 27, pose: 22,
+export const FESTIVAL = { key: 'festival', kind: null, mood: 'shrine', fleet: true, pearls: false, land: [], load: [], lines: [], bells: [1.2, 9, 18], dive: 1, comes: 0, stops: 9, leaves: 26, gone: 27, pose: 22,
   tale: [[0, 'தஞ்சை விழாக்கோலம் பூண்டது', 'Thanjavur is lit for a festival'], [8.5, 'எல்லாக் கப்பல்களும் கூடிவிட்டன', 'every ship has come in'], [17, '“வரலாற்றைத் தேடிய உமக்கு நன்றி!”', '“thank you for finding our history,” says the king']] };
 
 export const usualNight = () => recall('sky') ? recall('sky') === 'night' : evening.matches; // follows the device until someone chooses

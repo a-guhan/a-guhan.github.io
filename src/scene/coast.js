@@ -1,13 +1,13 @@
-import { D, W, horizon, ink, night, size } from '../engine/stage.js';
+import { W, horizon, ink, night, size } from '../engine/stage.js';
+import { lampSet } from '../engine/lamps.js';
 import { clock } from '../story.js';
-import { crayon, curve, fill, near, pen, ring, rnd, sow } from '../engine/hand.js';
+import { crayon, curve, fill, near, pen, rnd, sow } from '../engine/hand.js';
 import { drawTemple } from './temple.js';
 
 // The Kaveri delta, flat and green: Nagapattinam's port to the south (left), the river mouth,
 // and Thanjavur (really some 80 km inland) drawn close, to the right. x is a share of the width.
-const lamps = []; // filled in as the coast is drawn; they flicker after dark
-
-export const lamp = (g, x, y, big = 1) => { const m = g.getTransform(); lamps.push([(m.a * x + m.c * y + m.e) / D, (m.b * x + m.d * y + m.f) / D, big]); };
+const flames = lampSet(); // filled in as the coast is drawn
+export const { lamp } = flames;
 
 const drawPalm = (g, x, y, tall, lean) => {
   const tx = x + lean, ty = y - tall; pen(g, [[x, y], [x + lean * .3, y - tall * .5], [tx, ty]], { width: 2.4, wob: .5 });
@@ -32,7 +32,7 @@ const gate = (g, x, y, w, tiers) => { // a gopuram, with its barrel roof
 };
 
 export const drawCoast = (g, k) => {
-  lamps.length = 0; const u = size, slim = W < 640;
+  flames.clear(); const u = size, slim = W < 640;
   const land = (a, b, high) => { // low ground, with a line of sand at the water
     const q = []; for (let i = 0; i <= 14; i++) { const t = i / 14; q.push([W * (a + (b - a) * t), horizon + 5 - Math.min(1, Math.min(t, 1 - t) * 9) * (high + Math.sin(i * 1.9 + a * 9) * 1.2) * u]); }
     crayon(g, q, ink.mint, { angle: .25, gap: 6 * u, width: 4.5 * u, slip: 1.5 }); pen(g, q, { width: 1.8, wob: .7 });
@@ -69,14 +69,7 @@ export const drawCoast = (g, k) => {
   on(.875, 10, .82, () => drawTemple(g));
 };
 
-export const drawLamps = g => { // flames after dark, and their light on the water
-  if (!night) return;
-  lamps.forEach(([x, y, big], i) => {
-    const f = (.8 + .2 * Math.sin(clock * (3 + i % 5) + i * 2)) * big * size, glow = g.createRadialGradient(x, y, 0, x, y, 11 * f);
-    glow.addColorStop(0, '#ffd977cc'); glow.addColorStop(.35, '#ffad4455'); glow.addColorStop(1, '#ff8a3d00'); g.fillStyle = glow; g.fillRect(x - 12 * f, y - 12 * f, 24 * f, 24 * f);
-    fill(g, ring(x, y, 1.6 * f, 6), '#fff6d0');
-  });
-};
+export const drawLamps = g => flames.light(g, clock);
 
 export const drawShine = (g, k, afloat) => {
   if (!night) return;

@@ -64,3 +64,6 @@ button:focus-visible { outline: 3px dashed light-dark(#6b3df0, #ffc441); }
 #says b { display: block; font-weight: 400; font-size: 1.2rem; color: light-dark(#e8274b, #ff8fbc); }
 #says i { display: block; font-style: normal; font-size: .95rem; line-height: 1.3; color: light-dark(#6b3df0, #ffc441); }
 #says i + b { margin-top: .35rem; padding-top: .4rem; border-top: 2px dashed light-dark(#ffb31f, #16bccb); }
+#leave { z-index: 1; top: .2rem; left: max(.75rem, 3%); min-height: 2.75rem; padding: .2rem .9rem; border: 2px solid light-dark(#6b3df0, #ffc441); border-radius: 1.3rem; background: light-dark(#fff, #14102e); color: light-dark(#2b1d5e, #f6efff); font: 1rem/1.2 Kavivanar, cursive; }
+@media (max-width: 600px) { #leave { min-width: 2.75rem; } #leave span { display: none; } }
+button[hidden] { display: none; }

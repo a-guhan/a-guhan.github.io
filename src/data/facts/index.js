@@ -1,11 +1,20 @@
 // Every fact on the site. A new subject gets its own file beside this one, and a line here.
+import bigTemple from './big-temple.js';
 import seaTrade from './sea-trade.js';
 
-export const FACTS = [...seaTrade];
+export const FACTS = [...bigTemple, ...seaTrade];
 
 // Whoever a fact is about, in the order of the book. `ask` is the hint on a blank leaf.
 export const SUBJECTS = [
-  { key: 'Temple', ta: 'பெரிய கோயில்', en: 'The Big Temple', ask: ['கோயிலைத் தொடுங்கள்', 'Touch the temple'] },
+  { key: 'Temple', ta: 'பெரிய கோயில்', en: 'The Big Temple', ask: ['கோயிலுக்குள் சென்று சுவரைத் தொடுங்கள்', 'Touch the temple to step inside, then touch its walls'] },
+  { key: 'Shiva', ta: 'பெருவுடையார்', en: 'Shiva', ask: ['கோயிலுக்குள் இலிங்கத்தைத் தொடுங்கள்', 'In the temple, touch the linga'] },
+  { key: 'Nataraja', ta: 'ஆடவல்லான்', en: 'Nataraja', ask: ['கோயிலுக்குள் நடராசரைத் தொடுங்கள்', 'In the temple, touch the dancing Shiva'] },
+  { key: 'Nandi', ta: 'நந்தி', en: 'Nandi', ask: ['கோயிலுக்குள் நந்தியைத் தொடுங்கள்', 'In the temple, touch the bull'] },
+  { key: 'Priest', ta: 'வழிபாடு', en: 'Worship', ask: ['கோயிலுக்குள் பூசை செய்பவரைத் தொடுங்கள்', 'In the temple, touch the priest'] },
+  { key: 'Lamp', ta: 'விளக்குகள்', en: 'The lamps', ask: ['கோயிலுக்குள் விளக்கைத் தொடுங்கள்', 'In the temple, touch a standing lamp'] },
+  { key: 'Singers', ta: 'பாடகர்கள்', en: 'The singers', ask: ['கோயிலுக்குள் பாடுவோரைத் தொடுங்கள்', 'In the temple, touch the singers'] },
+  { key: 'Dancer', ta: 'ஆடல்மகளிர்', en: 'The dancers', ask: ['கோயிலுக்குள் ஆடுபவரைத் தொடுங்கள்', 'In the temple, touch the dancer'] },
+  { key: 'Devotees', ta: 'அடியார்கள்', en: 'The worshippers', ask: ['கோயிலுக்குள் வணங்குவோரைத் தொடுங்கள்', 'In the temple, touch the people praying'] },
   { key: 'King', ta: 'அரசர்', en: 'The king', ask: ['அரசரைத் தொடுங்கள்', 'Touch the king'] },
   { key: 'Port', ta: 'நாகப்பட்டினம்', en: 'Nagapattinam port', ask: ['துறைமுகத்தைத் தொடுங்கள்', 'Touch the port on the left'] },
   { key: 'navay', ta: 'சோழர் நாவாய்', en: 'Chola great ship', ask: ['சோழர் கப்பலைத் தொடுங்கள்', 'Touch the great ship with the tiger sail'] },

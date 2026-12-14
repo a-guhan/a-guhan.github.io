@@ -1,15 +1,19 @@
 import { MUSIC } from '../data/music.js';
 
+// where the mouth resonates for each sound, in Hz
+const MOUTH = { o: [440, 800, 2500], a: [720, 1180, 2500], i: [310, 2150, 2850], m: [270, 900, 2100], n: [280, 1350, 2500], v: [280, 700, 2200], y: [290, 2150, 2850] };
+
 export const orchestra = ctx => {
   const out = ctx.createGain(), rate = ctx.sampleRate; out.gain.value = 0; out.connect(ctx.destination);
   const noise = ctx.createBuffer(1, rate * 7, rate), n = noise.getChannelData(0); for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1;
   const hall = ctx.createBuffer(2, rate * 4, rate); for (const c of [0, 1]) { const h = hall.getChannelData(c); for (let i = 0; i < h.length; i++) h[i] = (Math.random() * 2 - 1) * (1 - i / h.length) ** 3; }
   const node = (type, set) => { const a = ctx['create' + type](); for (const [k, v] of Object.entries(set)) a[k] instanceof AudioParam ? a[k].value = v : a[k] = v; return a; };
   const chain = (...l) => l.reduce((a, b) => (a.connect(b), b));
+  const water = node('Gain', { gain: 1 }); water.connect(out);
   // two swells that drift in and out of step
   [['lowpass', 340, .2, .08, .07], ['bandpass', 1000, .014, .009, .11]].forEach(([type, frequency, level, swing, speed]) => {
     const src = node('BufferSource', { buffer: noise, loop: true }), g = node('Gain', { gain: level }), lfo = node('Oscillator', { frequency: speed });
-    chain(src, node('BiquadFilter', { type, frequency, Q: .5 }), g, out); chain(lfo, node('Gain', { gain: swing })).connect(g.gain); src.start(); lfo.start();
+    chain(src, node('BiquadFilter', { type, frequency, Q: .5 }), g, water); chain(lfo, node('Gain', { gain: swing })).connect(g.gain); src.start(); lfo.start();
   });
   const far = node('BiquadFilter', { type: 'lowpass', frequency: 1700 }), echo = node('Convolver', { buffer: hall });
   chain(far, node('StereoPanner', { pan: .45 }), out); chain(far, echo, node('Gain', { gain: .5 }), out);
@@ -26,7 +30,7 @@ export const orchestra = ctx => {
     for (let i = size; i < d.length; i++) d[i] = hold * (d[i - size] * .5 + d[i - size + 1] * .5);
     const top = d.reduce((m, v) => Math.max(m, Math.abs(v)), 0); for (let i = 0; i < d.length; i++) d[i] *= Math.min(1, (d.length - i) / rate) / top; return b;
   };
-  const stages = Object.fromEntries(Object.entries(MUSIC).map(([name, m]) => { const g = node('Gain', { gain: 0 }); g.connect(out); chain(g, node('Gain', { gain: .5 }), echo); return [name, { ...m, name, g, sound: m.string && pluck(m.root, m.string), next: 0, line: 0 }]; }));
+  const stages = Object.fromEntries(Object.entries(MUSIC).map(([name, m]) => { const g = node('Gain', { gain: 0 }); g.connect(out); chain(g, node('Gain', { gain: .5 }), echo); return [name, { ...m, name, g, sound: m.string && pluck(m.root, m.string), next: m.rest ? ctx.currentTime + 20 : 0, until: -999, line: 0 }]; }));
   let playing = null;
   const note = (st, step, at, long, was = step) => { // was: the step before, which a vina slides from
     const ratio = 2 ** (st.cents[step] / 1200), g = node('Gain', { gain: 0 }); g.connect(st.g);
@@ -48,35 +52,63 @@ export const orchestra = ctx => {
     for (const [step, long] of line) { if (long >= 1) { hz = st.root * (st.root < 280 ? 2 : 1) * 2 ** (st.cents[step] / 1200); o.frequency.setTargetAtTime(hz, at, .035); tone.frequency.setTargetAtTime(hz * 2, at, .035); g.gain.setTargetAtTime(st.flute, at, .09); g.gain.setTargetAtTime(st.flute * .55, at + long * st.beat * .75, .1); } at += long * st.beat; }
     g.gain.setTargetAtTime(0, at - .1, .22); chain(sing, node('Gain', { gain: 5 }), o.detune); chain(o, node('BiquadFilter', { type: 'lowpass', frequency: 1800 }), g, st.g); chain(air, tone, hush, g); [o, sing, air].forEach(v => { v.start(first); v.stop(at + 1.6); });
   };
-  const sing = (st, line, at) => { // a few low voices humming the line together, sliding from note to note
-    const g = node('Gain', { gain: 0 }), mouth = node('BiquadFilter', { type: 'lowpass', frequency: 620, Q: .6 }), chest = node('BiquadFilter', { type: 'peaking', frequency: 420, Q: 1.2, gain: 5 }), waver = node('Oscillator', { frequency: 4.9 }), sway = node('Gain', { gain: 7 }), first = at;
-    const voices = [-7, 0, 6].map(detune => node('Oscillator', { type: 'sawtooth', detune })); let end = at;
-    for (const [step, long] of line) { for (const v of voices) { const hz = st.root * 2 ** (st.cents[step] / 1200); end === first ? v.frequency.setValueAtTime(hz, end) : v.frequency.setTargetAtTime(hz, end - .04, .06); } g.gain.setTargetAtTime(st.choir * (long >= 1 ? 1 : .8), end, .22); end += long * st.beat; }
-    g.gain.setTargetAtTime(0, end - .7, .35); waver.connect(sway);
-    for (const v of voices) { sway.connect(v.detune); v.connect(chest); v.start(first); v.stop(end + 2); } waver.start(first); waver.stop(end + 2); chain(chest, mouth, g, st.g);
+  const sing = (st, at) => { // a few low voices singing words: a buzz, shaped by three resonances that move as a mouth does
+    const { words, level } = st.song, first = at, g = node('Gain', { gain: 0 }), waver = node('Oscillator', { frequency: 4.9 }), sway = node('Gain', { gain: 9 });
+    const voices = [-8, 0, 7].map(detune => node('Oscillator', { type: 'sawtooth', detune })), hiss = node('BufferSource', { buffer: noise, loop: true }), teeth = node('Gain', { gain: 0 });
+    const mouth = [[90, 1], [110, .8], [170, .4]].map(([width, gain]) => { const f = node('BiquadFilter', { type: 'bandpass' }), q = node('Gain', { gain }); voices.forEach(v => v.connect(f)); chain(f, q, g); return { f, width }; });
+    const shape = (sound, when, quick) => MOUTH[sound].forEach((hz, i) => { const { f, width } = mouth[i]; f.frequency.setTargetAtTime(hz, when, quick); f.Q.setTargetAtTime(hz / width, when, quick); });
+    const loud = (to, when, quick) => g.gain.setTargetAtTime(to * level, when, quick);
+    shape('o', at, .001);
+    for (const [word, step, beats] of words) {
+      const long = beats * st.beat, hz = st.root * 2 ** (st.cents[step] / 1200), [opens, vowel] = word;
+      for (const v of voices) at === first ? v.frequency.setValueAtTime(hz, at) : v.frequency.setTargetAtTime(hz, at - .04, .05);
+      if (word === 'om') { shape('o', at, .03); loud(.9, at, .12); shape('m', at + long * .55, .09); loud(.5, at + long * .55, .12); loud(.1, at + long - .2, .06); }
+      else if (word) { // the consonant comes just before the beat, the vowel on it
+        const from = at - ({ s: .16, n: .2, m: .2 }[opens] ?? .12);
+        if (opens === 's') { loud(0, from - .02, .015); teeth.gain.setTargetAtTime(level * .4, from, .02); teeth.gain.setTargetAtTime(0, at - .01, .012); } else { shape(opens, from, .015); loud({ y: .6, v: .12 }[opens] ?? 1, from, .018); }
+        shape(vowel, at, opens === 'y' ? .05 : .022); loud(1, at, .035);
+      }
+      at += long;
+    }
+    loud(0, at - .6, .3); waver.connect(sway); chain(hiss, node('BiquadFilter', { type: 'bandpass', frequency: 4600, Q: 1.2 }), teeth, st.g); g.connect(st.g);
+    voices.forEach(v => sway.connect(v.detune)); for (const v of [...voices, waver, hiss]) { v.start(first); v.stop(at + 2); }
+    return at;
   };
   const thump = (st, at, kind) => { // 1, 0: frame drum, low and rim. 2: big drum. 3, 4: the small waisted drum, whose pitch bends
     if (kind > 1) { const [a, b, loud, dies] = [, , [96, 64, .2, .5], [250, 300, .06, .16], [215, 330, .075, .26]][kind], o = node('Oscillator', { frequency: a }), g = node('Gain', { gain: 0 }); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(loud * (st.soft || 1), at + .006); g.gain.exponentialRampToValueAtTime(.0001, at + dies); o.frequency.setValueAtTime(a, at); o.frequency.exponentialRampToValueAtTime(b, at + dies * .7); chain(o, g, st.g); o.start(at); o.stop(at + dies + .05); return; }
     const deep = kind;
     const o = node('Oscillator', { frequency: deep ? 112 : 260 }), g = node('Gain', { gain: 0 }); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(deep ? .2 : .06, at + .005); g.gain.exponentialRampToValueAtTime(.0001, at + (deep ? .34 : .09)); o.frequency.setValueAtTime(deep ? 112 : 260, at); o.frequency.exponentialRampToValueAtTime(deep ? 62 : 210, at + .12); chain(o, g, st.g); o.start(at); o.stop(at + .4);
   };
+  const rarely = st => { // a song, or one line on the vina, and then a long rest
+    const start = st.next; let at = start, was;
+    if (st.song) {
+      at = sing(st, start); const beats = (at - start) / st.beat;
+      for (let b = 0; b < beats; b += 4) note(st, b % 8 ? 5 : 2, start + b * st.beat, 2);
+      for (let b = 0; b < beats; b += 8) st.drum.forEach(([q, kind]) => thump(st, start + (b + q) * st.beat, kind));
+    } else { for (const [step, long] of st.lines[st.line]) { note(st, step, at, long, was); was = step; at += long * st.beat; } st.line = (st.line + 1) % st.lines.length; }
+    const [least, most] = st.rest; st.until = at + 1; st.next = at + least + Math.random() * (most - least);
+  };
   return {
     out,
+    cue(name, gap = 0) { // this music is wanted now: it need not wait, unless it was heard less than `gap` seconds ago
+      const st = stages[name]; if (st.rest && ctx.currentTime > st.until + gap) st.next = 0;
+    },
     mood(name) { // the old music sinks as the new one rises
       if (playing?.name === name) return; const at = ctx.currentTime; playing = stages[name]; playing.next = Math.max(playing.next, at + 1);
       for (const st of Object.values(stages)) { const q = st.g.gain; q.cancelScheduledValues(at); q.setValueAtTime(q.value, at); q.linearRampToValueAtTime(st === playing ? 1 : 0, at + 3.5); }
       under.gain.cancelScheduledValues(at); under.gain.setValueAtTime(under.gain.value, at); under.gain.linearRampToValueAtTime(playing.drone, at + 3.5);
+      water.gain.cancelScheduledValues(at); water.gain.setValueAtTime(water.gain.value, at); water.gain.linearRampToValueAtTime(playing.sea ?? 1, at + 2);
     },
     play(until = ctx.currentTime + 1.5) { // keep a phrase or so written ahead
       const st = playing; if (!st) return; if (st.next < ctx.currentTime) st.next = ctx.currentTime + .1;
       while (st.next < until) {
-        const start = st.next, line = st.lines[st.line], beats = line.reduce((sum, [, long]) => sum + long, 0), voices = st.choir && (st.turn = !st.turn) === false; let at = start, was;
-        if (voices) { sing(st, line, start); [0, beats / 2].forEach(b => note(st, b ? 5 : 2, start + b * st.beat, 2)); } // the vina only marks the time while they sing
-        else for (const [step, long] of line) { note(st, step, at, long, was); was = step; if (st.bars && step + 1 < st.cents.length) note(st, step > 2 ? step - 2 : step + 2, at + st.beat / 2, 1); at += long * st.beat; }
-        if (st.drum && (voices || !st.choir)) for (let b = 0; b < beats; b += st.choir ? 8 : 4) st.drum.forEach(([q, kind]) => b + q < beats && thump(st, start + (b + q) * st.beat, kind));
+        if (st.rest) { rarely(st); continue; }
+        const start = st.next, line = st.lines[st.line], beats = line.reduce((sum, [, long]) => sum + long, 0); let at = start, was;
+        for (const [step, long] of line) { note(st, step, at, long, was); was = step; if (st.bars && step + 1 < st.cents.length) note(st, step > 2 ? step - 2 : step + 2, at + st.beat / 2, 1); at += long * st.beat; }
+        if (st.drum) for (let b = 0; b < beats; b += 4) st.drum.forEach(([q, kind]) => b + q < beats && thump(st, start + (b + q) * st.beat, kind));
         if (st.flute && (st.turn = !st.turn)) breathe(st, line, start);
-        if (!st.choir) st.line = (st.line + 1 + Math.floor(Math.random() * (st.lines.length - 1))) % st.lines.length; else if (voices) st.line = (st.line + 1) % st.lines.length; // a hymn keeps its order
-        st.next = start + (beats + (st.bars ? 0 : st.choir ? .5 : 1.5)) * st.beat;
+        st.line = (st.line + 1 + Math.floor(Math.random() * (st.lines.length - 1))) % st.lines.length;
+        st.next = start + (beats + (st.bars ? 0 : 1.5)) * st.beat;
       }
     },
     fade(to, over) { const g = out.gain, at = ctx.currentTime; g.cancelScheduledValues(at); g.setValueAtTime(g.value, at); g.linearRampToValueAtTime(to, at + over); },

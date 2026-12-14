@@ -26,11 +26,11 @@ const letters = text => [...new Intl.Segmenter('ta', { granularity: 'grapheme' }
 let inked = false;
 export const writeNow = () => { inked = true; }; // once the handwriting has loaded
 
-export const drawNote = (g, k, age, gone, way, TAMIL, ENGLISH) => { // age: seconds since the line began; gone: 0 to 1 as the wind takes it
+export const drawNote = (g, k, age, gone, way, TAMIL, ENGLISH, place) => { // age: seconds since the line began; gone: 0 to 1 as the wind takes it
   if (!inked || gone >= 1) return;
-  const slim = W < 640, cx = W * (slim ? .5 : .655), room = W * (slim ? .86 : .54);
+  const slim = W < 640, cx = place?.cx ?? W * (slim ? .5 : .655), room = place?.room ?? W * (slim ? .86 : .54);
   const fit = (text, most, share) => { g.font = '100px Kavivanar'; return Math.min(most, room * share / g.measureText(text).width * 100); };
-  const big = fit(TAMIL, H * .1, 1), small = fit(ENGLISH, big * .6, .8), y = H * (slim ? .33 : .148);
+  const big = fit(TAMIL, H * .1, 1), small = fit(ENGLISH, big * .6, .8), y = place?.y ?? H * (slim ? .33 : .148);
   const write = (text, px, base, start, gap, colour, shadow) => {
     g.font = px + 'px Kavivanar';
     const wide = g.measureText(text).width, all = letters(text); let x = cx - wide / 2;

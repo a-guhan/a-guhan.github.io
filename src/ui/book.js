@@ -2,8 +2,10 @@
 import { FACTS, SUBJECTS } from '../data/facts/index.js';
 import { PLACES } from '../data/places.js';
 import { SOURCES } from '../data/sources.js';
+import { VOYAGES } from '../data/voyages.js';
 import { hunt, leaves, startAgain } from '../hunt/index.js';
 import { celebrate } from '../hunt/festival.js';
+import { band } from '../sound/index.js';
 import { quiet } from './bubble.js';
 import { $, button, el } from './dom.js';
 import { showPlace } from './map.js';
@@ -12,7 +14,7 @@ import { seek } from './seek.js';
 
 const SHELVES = [
   ...SUBJECTS.map(s => ({ ...s, leaves: FACTS.filter(f => f.about === s.key && !f.music), go: f => seek(f.about, f), hint: () => seek(s.key) })),
-  { ta: 'இசை', en: 'The music', ask: ['கப்பல்களை மீண்டும் தொடுங்கள்', 'Keep touching each ship to hear of its music'], leaves: FACTS.filter(f => f.music), go: f => seek(f.about, f), hint: () => seek(FACTS.find(f => f.music && !leaves.has(f.id)).about) },
+  { ta: 'இசை', en: 'The music', ask: ['கப்பல்களை மீண்டும் தொடுங்கள்', 'Keep touching each ship to hear of its music'], leaves: FACTS.filter(f => f.music), go: f => { seek(f.about, f); band?.cue(VOYAGES.find(v => v.key === f.about).mood); }, hint: () => seek(FACTS.find(f => f.music && !leaves.has(f.id)).about) },
   { ta: 'வரைபடம்', en: 'On the map', ask: ['வரைபடத்தில் ஊர்களைத் தொடுங்கள்', 'Touch the places on the map'], leaves: PLACES.map(p => ({ ...p, ta: `${p.name[0]}: ${p.ta}`, en: `${p.name[1]}: ${p.en}` })), go: p => showPlace(p.id, leaves.has(p.id)), hint: () => showPlace() },
 ];
 const count = $('count'), shelf = $('leaves'), reveal = $('reveal'), again = $('again'), replay = $('replay');

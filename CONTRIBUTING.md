@@ -14,8 +14,8 @@ Open it through a server, not as a file: browsers do not load modules from `file
 | --- | --- |
 | `src/data` | the history itself: facts, sources, voyages, places, music |
 | `src/engine` | the canvas, the sketching tools, what is remembered between visits |
-| `src/scene` | drawings: temple, king, coast, sea, people, ships |
-| `src/story.js` | whose voyage is being told, and where the ship is |
+| `src/scene` | drawings: coast, king, sea, people, ships, and `shrine.js`, the inside of the Big Temple |
+| `src/story.js` | whether we are on the shore or in the temple, whose voyage is being told, and where the ship is |
 | `src/sound` | music and sea, made in the browser |
 | `src/ui` | speech bubbles, the book, the map, the harbour list |
 | `src/hunt` | the treasure hunt and its festival |
