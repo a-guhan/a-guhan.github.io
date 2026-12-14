@@ -6,8 +6,9 @@ main { position: relative; overflow: clip; width: 100%; max-width: 80rem; height
 canvas { display: block; width: 100%; height: 100%; mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); } /* ships fade in and out at the sides */
 h1, #told { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); } /* read aloud; the canvas draws it */
 button { position: absolute; top: 0; left: 0; padding: 0; border: 0; border-radius: 1rem; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-button:focus-visible { outline: 3px dashed light-dark(#6b3df0, #ffc441); }
+:is(button, #home):focus-visible { outline: 3px dashed light-dark(#6b3df0, #ffc441); }
 .tool { left: auto; right: max(.75rem, 3%); width: 2.75rem; height: 2.75rem; color: light-dark(#2b1d5e, #f6efff); }
+#home { position: absolute; z-index: 1; display: grid; top: 0; right: auto; left: max(.75rem, 3%); border-radius: 1rem; }
 #sky { right: calc(max(.75rem, 3%) + 2.9rem); }
 #book { right: calc(max(.75rem, 3%) + 5.8rem); }
 #facts > p { margin: .4rem 0; } #facts .tally { display: flex; align-items: center; gap: .8rem; } #bar { flex: 1; height: .7rem; accent-color: light-dark(#6b3df0, #ffc441); }
@@ -51,6 +52,15 @@ button:focus-visible { outline: 3px dashed light-dark(#6b3df0, #ffc441); }
 #roll button b { font-weight: 400; font-size: 1.1rem; color: light-dark(#e8274b, #ff8fbc); } #roll small { display: block; font-size: .9rem; }
 .tool svg { display: block; width: 2rem; margin: auto; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .tool .ink { fill: light-dark(#ffb31f, #ffc441); }
+#home svg { width: 2.5rem; stroke-width: 2; }
+#home:hover { background: light-dark(#ffb31f24, #ffc44122); }
+#home .spear-ribbon { transform-origin: 26px 18px; }
+@media (prefers-reduced-motion: no-preference) {
+  #home .spear-glint { animation: spear-glint .9s .25s ease-out both; }
+  #home:is(:hover, :focus-visible) .spear-ribbon { animation: spear-flutter .54s ease-in-out 2; }
+}
+@keyframes spear-glint { from { opacity: .22; } 45% { opacity: 1; } to { opacity: .72; } }
+@keyframes spear-flutter { 38% { transform: rotate(-12deg); } 74% { transform: rotate(7deg); } }
 .tool[aria-pressed=true] .off, .tool[aria-pressed=false] .on { display: none; }
 #says {
   position: absolute; top: 0; left: 0; width: max-content; max-width: min(22rem, 90%); padding: .6rem 1.1rem .7rem; box-sizing: border-box; pointer-events: none;
@@ -64,8 +74,9 @@ button:focus-visible { outline: 3px dashed light-dark(#6b3df0, #ffc441); }
 #says b { display: block; font-weight: 400; font-size: 1.2rem; color: light-dark(#e8274b, #ff8fbc); }
 #says i { display: block; font-style: normal; font-size: .95rem; line-height: 1.3; color: light-dark(#6b3df0, #ffc441); }
 #says i + b { margin-top: .35rem; padding-top: .4rem; border-top: 2px dashed light-dark(#ffb31f, #16bccb); }
-#leave { z-index: 1; top: .2rem; left: max(.75rem, 3%); min-height: 2.75rem; padding: .2rem .9rem; border: 2px solid light-dark(#6b3df0, #ffc441); border-radius: 1.3rem; background: light-dark(#fff, #14102e); color: light-dark(#2b1d5e, #f6efff); font: 1rem/1.2 Kavivanar, cursive; }
+#leave { z-index: 1; top: .2rem; left: calc(max(.75rem, 3%) + 3rem); min-height: 2.75rem; padding: .2rem .9rem; border: 2px solid light-dark(#6b3df0, #ffc441); border-radius: 1.3rem; background: light-dark(#fff, #14102e); color: light-dark(#2b1d5e, #f6efff); font: 1rem/1.2 Kavivanar, cursive; }
 @media (max-width: 600px) { #leave { min-width: 2.75rem; } #leave span { display: none; } }
+@media (max-width: 350px) { #leave { top: 3rem; left: max(.75rem, 3%); } }
 button[hidden] { display: none; }
 .inside { cursor: grab; user-select: none; -webkit-user-select: none; } .inside.held, .inside.held button { cursor: grabbing; } .inside > canvas, .inside > button { touch-action: pan-y; }
 .turn { z-index: 1; top: 44%; width: 2.75rem; height: 3.5rem; border-radius: 1.2rem; background: light-dark(#fffc, #14102ecc); color: light-dark(#2b1d5e, #f6efff); } #left { left: .4rem; } #right { left: auto; right: .4rem; }

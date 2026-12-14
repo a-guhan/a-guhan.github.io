@@ -5,9 +5,14 @@ import { surf } from './sound/surf.js';
 
 const menu = document.querySelector('.projects');
 const list = menu.querySelector('ul');
-for (const { name, href, icon } of PROJECTS) {
+for (const { name, href, icon, newTab } of PROJECTS) {
   const item = document.createElement('li'), link = document.createElement('a'), image = document.createElement('img');
   link.href = href;
+  if (newTab) {
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.setAttribute('aria-label', name + ' (opens in a new tab)');
+  }
   image.src = icon;
   image.alt = '';
   link.append(image, name);
