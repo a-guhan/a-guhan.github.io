@@ -6,4 +6,4 @@ import { drawThoni } from './thoni.js';
 
 // To add a ship: draw it heading right with (0, 0) at the waterline amidships, and name it here.
 const SHIPS = { navay: drawNavay, thoni: drawThoni, dhow: drawDhow, junk: drawJunk, outrigger: drawOutrigger };
-export const drawShip = (kind, g, k, t, rowing) => SHIPS[kind](g, k, t, rowing);
+export const drawShip = (kind, g, k, t, rowing, lanka = false) => SHIPS[kind](g, k, t, rowing, lanka);

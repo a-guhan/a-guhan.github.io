@@ -5,7 +5,7 @@ import { fill, layer, pen, ring, wipe } from '../engine/hand.js';
 import { REACH, arrived, beat, calledFade, clock, departureFade, now, place, ship, trip } from '../story.js';
 import { drawFleet, resizeFleet, showFleet } from '../hunt/fleet.js';
 import { talking } from '../ui/bubble.js';
-import { showCargo } from './cargo.js';
+import { showDock } from './cargo.js';
 import { drawLamps, drawShine } from './coast.js';
 import { divers, drawDiver, given } from './divers.js';
 import { FISH, drawFish, fishes, showFish } from './fish.js';
@@ -33,7 +33,7 @@ const PARTS = [
     const t = now(), n = trip.tale.findLastIndex(l => t >= l[0]), [from, ta, en] = trip.tale[n], ends = trip.tale[n + 1]?.[0] ?? trip.gone - 1;
     wipe(note); drawNote(note, k, t - from, still.matches ? 0 : Math.max(0, Math.min(1, (t - ends + .9) / .9)), 1, ta, en);
   },
-  () => { if (ship) { wipe(boat); boat.save(); boat.scale(size, size); boat.translate(REACH, 300); drawShip(trip.kind, boat, k, clock, ship.rowing); boat.restore(); } if (trip.fleet) drawFleet(k); },
+  () => { if (ship) { wipe(boat); boat.save(); boat.scale(size, size); boat.translate(REACH, 300); drawShip(trip.kind, boat, k, clock, ship.rowing, trip.key === 'lanka'); boat.restore(); } if (trip.fleet) drawFleet(k); },
 ];
 const finish = () => { todo.forEach(part => part()); todo = []; };
 
@@ -63,7 +63,7 @@ const showShore = () => {
     screen.drawImage(boat.canvas, -REACH * size, -300 * size, REACH * 2 * size, 345 * size); screen.restore();
   }
   put(front); showFish();
-  if (ship) { showPearls(); showCargo(); }
+  if (ship) { showPearls(); showDock(); }
 };
 
 export const build = () => { // everything that depends on the size of the window or the time of day

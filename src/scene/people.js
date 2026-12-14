@@ -7,11 +7,20 @@ const FOLK = {
   china: { skin: '#e6b58c', cloth: 'violet' }, srivijaya: { skin: '#b9763f', cloth: 'mint', bare: true },
 };
 
-export const person = (g, x, y, kind, t, { colour, plays, sings = false, big = 1.12, hail = false } = {}) => {
+export const person = (g, x, y, kind, t, { colour, plays, sings = false, big = 1.12, hail = false, stride, carry = false } = {}) => {
   const { skin, cloth, bare } = FOLK[kind], line = night ? '#f6efff' : '#2b1d5e', robe = ink[colour || cloth], dark = '#231634', stroke = (q, c, width) => pen(g, q, { colour: c, width, wob: .15, twice: false });
   const solid = (q, c, width = 1.6) => { fill(g, q, c); pen(g, q, { colour: line, close: true, width, wob: .3, twice: false }); };
   const limb = (...l) => { const q = l.length > 2 ? curve(l, false) : l; stroke(q, line, bare ? 7 : 10); stroke(q, bare ? skin : robe, bare ? 4.6 : 7.4); const e = q.at(-1); solid(ring(...e, 3.1, 9), skin, 1.3); };
   const sway = Math.sin(t * 2.2 + x) * 1.3, beat = Math.sin(t * 5) * 2.4; g.save(); g.translate(x, y + sway); g.scale(big, big);
+  if (stride !== undefined) {
+    for (const side of [-1, 1]) {
+      const swing = side * stride, foot = [side * 6 + swing, 25 - Math.max(0, swing) * .35];
+      stroke([[side * 6, 3], [side * 6 + swing * .45, 15], foot], line, 8);
+      stroke([[side * 6, 4], [side * 6 + swing * .45, 15], foot], skin, 4.5);
+      stroke([foot, [foot[0] + 5, foot[1]]], line, 3);
+    }
+    solid([[-13, 2], [13, 2], [12, 14], [-12, 14]], robe);
+  }
   if (kind === 'arab') solid(curve([[5, -46], [15, -38], [17, -24], [11, -22], [8, -34]]), '#fffaf0'); // the turban's tail
   const body = curve([[-13, 8], [-13, -14], [-9, -24], [0, -26], [9, -24], [13, -14], [13, 8]]);
   solid(body, bare ? skin : robe, 2);
@@ -42,6 +51,7 @@ export const person = (g, x, y, kind, t, { colour, plays, sings = false, big = 1
   else if (plays === 'flute') { stroke([[-7, -31], [8, -30], [28, -28.5]], line, 4.6); stroke([[-7, -31], [8, -30], [28, -28.5]], '#ffc441', 2.6); limb([-12, -19], [-5, -18], [9, -28]); limb([12, -19], [24, -20], [20, -27 + beat * .3]); }
   else if (plays === 'udukkai') { const z = [[-9, -18], [0, -11], [9, -18], [9, -2], [0, -9], [-9, -2]]; solid(z, '#e8274b', 1.8); [-9, 9].forEach(a => stroke([[a, -18], [a * 1.12, -10], [a, -2]], '#fff3d6', 4)); limb([-12, -19], [-19, -12], [-11 + beat * .7, -10]); limb([12, -19], [17, -12], [2, -10]); }
   else if (plays === 'mattalam') { solid(curve([[-19, -9], [-8, -15], [8, -15], [19, -9], [19, 3], [8, 8], [-8, 8], [-19, 3]]), '#c9622f', 1.8); [-19, 19].forEach(a => { stroke(ring(a, -3, 6.5, 10, 1.1).map(([x, y]) => [a + (x - a) * .5, y]), '#fff3d6', 4); }); [-8, 0, 8].forEach(a => stroke([[a, -14], [a + 2, -3], [a, 7]], '#ffe9b8', 1.2)); limb([-12, -19], [-24, -14], [-21 - beat * .5, -4]); limb([12, -19], [24, -14], [21 - beat * .5, -4]); }
+  else if (carry) { limb([-12, -19], [-8, -8], [9, -9]); limb([12, -19], [16, -7], [23, -11]); }
   else { limb([-12, -19], [-17, -9], [-10, 0]); hail ? limb([12, -19], [21, -22], [21 + beat * .5, -35]) : limb([12, -19], [17, -9], [10, 0]); }
   if (bare) [-15.5, 15.5].forEach(a => plays || hail && a > 0 || stroke([[a - 3, -11], [a, -10.4], [a + 3, -11]], '#ffc441', 2)); // armlets
   g.restore();

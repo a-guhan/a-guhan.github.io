@@ -8,7 +8,7 @@ const deck = x => -34 - 78 * Math.abs(x / 190) ** 3, keel = x => 28 - 128 * Math
 
 const span = (a, b, n, f) => Array.from({ length: n + 1 }, (_, i) => { const x = a + (b - a) * i / n; return [x, f(x)]; });
 
-export const drawNavay = (g, k, t, rowing) => {
+export const drawNavay = (g, k, t, rowing, lanka) => {
   const go = n => { sow(3000 + n * 101 + k * 17); };
   go(1); // ropes
   [[[8, -272], [192, -112]], [[8, -272], [-188, -112]], [[-92, -216], [-160, -80]], [[100, -206], [160, -82]]].forEach(([a, b]) => pen(g, [a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 9], b], { width: 1, twice: false }));
@@ -19,7 +19,8 @@ export const drawNavay = (g, k, t, rowing) => {
     person(g, x, deck(x) + 2, 'chola', t, { colour, plays: [, 'vina', , 'udukkai'][i], hail: i === 4 });
   });
   // masts, cloth, pennants
-  [[-92, -216, 78, -200, -88, ink.gold, ink.pink, -.8], [100, -206, 74, -190, -84, ink.gold, ink.teal, .8], [8, -272, 112, -252, -84, ink.red, ink.plum, -1]].forEach(([x, top, wide, y0, y1, colour, trim, angle], m) => {
+  const sideCloth = lanka ? ink.mint : ink.gold, mainCloth = lanka ? ink.teal : ink.red;
+  [[-92, -216, 78, -200, -88, sideCloth, ink.pink, -.8], [100, -206, 74, -190, -84, sideCloth, ink.teal, .8], [8, -272, 112, -252, -84, mainCloth, ink.plum, -1]].forEach(([x, top, wide, y0, y1, colour, trim, angle], m) => {
     go(10 + m);
     pen(g, [[x, deck(x)], [x + 1, (top + deck(x)) / 2], [x, top]], { width: 4, wob: .8 });
     const puff = 15 + Math.sin(t * 1.3 + m * 1.4) * 5, a = x - wide / 2, b = x + wide / 2, tall = y1 - y0;

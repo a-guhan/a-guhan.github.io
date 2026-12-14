@@ -8,6 +8,8 @@ Plain HTML, CSS and JavaScript modules. There is no build step: GitHub Pages ser
 
 Open it through a server, not as a file: browsers do not load modules from `file://`.
 
+Add homepage links in `src/data/projects.js`.
+
 ## Where things are
 
 | Folder | What it holds |
@@ -28,4 +30,4 @@ Open it through a server, not as a file: browsers do not load modules from `file
 
 The book, the hunt and the count all follow from the data. Fact ids are saved in visitors' browsers, so never change or reuse one.
 
-A new module must also be in the `modulepreload` list in `index.html`; the tests say if one is missing.
+A new Chola module must also be in the `modulepreload` list in `chola/index.html`; the tests say if one is missing.

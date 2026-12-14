@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chola history, told as sketches</title>
+<meta name="description" content="An interactive sketch of Chola-era sea trade and the Big Temple of Thanjavur.">
+<link rel="canonical" href="https://a-guhan.github.io/chola/">
+<link rel="icon" href="../assets/rajendra.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../assets/rajendra.png">
+<link rel="stylesheet" href="../css/site.css">
+<script type="module" src="../src/main.js"></script>
+<!-- everything main.js needs, so it is fetched at once; npm test checks this list -->
+<link rel="modulepreload" href="../src/data/voyages.js">
+<link rel="modulepreload" href="../src/engine/stage.js">
+<link rel="modulepreload" href="../src/engine/store.js">
+<link rel="modulepreload" href="../src/hunt/festival.js">
+<link rel="modulepreload" href="../src/story.js">
+<link rel="modulepreload" href="../src/hunt/index.js">
+<link rel="modulepreload" href="../src/data/facts/index.js">
+<link rel="modulepreload" href="../src/data/facts/sea-trade.js">
+<link rel="modulepreload" href="../src/data/places.js">
+<link rel="modulepreload" href="../src/hunt/leaves.js">
+<link rel="modulepreload" href="../src/scene/index.js">
+<link rel="modulepreload" href="../src/engine/hand.js">
+<link rel="modulepreload" href="../src/hunt/fleet.js">
+<link rel="modulepreload" href="../src/scene/ships/index.js">
+<link rel="modulepreload" href="../src/scene/ships/dhow.js">
+<link rel="modulepreload" href="../src/scene/people.js">
+<link rel="modulepreload" href="../src/scene/ships/rigging.js">
+<link rel="modulepreload" href="../src/scene/ships/junk.js">
+<link rel="modulepreload" href="../src/scene/ships/navay.js">
+<link rel="modulepreload" href="../src/scene/tiger.js">
+<link rel="modulepreload" href="../src/scene/ships/outrigger.js">
+<link rel="modulepreload" href="../src/scene/ships/thoni.js">
+<link rel="modulepreload" href="../src/ui/bubble.js">
+<link rel="modulepreload" href="../src/sound/index.js">
+<link rel="modulepreload" href="../src/data/music.js">
+<link rel="modulepreload" href="../src/ui/dom.js">
+<link rel="modulepreload" href="../src/ui/cast.js">
+<link rel="modulepreload" href="../src/scene/divers.js">
+<link rel="modulepreload" href="../src/scene/fish.js">
+<link rel="modulepreload" href="../src/scene/king.js">
+<link rel="modulepreload" href="../src/scene/raft.js">
+<link rel="modulepreload" href="../src/scene/cargo.js">
+<link rel="modulepreload" href="../src/scene/coast.js">
+<link rel="modulepreload" href="../src/scene/temple.js">
+<link rel="modulepreload" href="../src/scene/lettering.js">
+<link rel="modulepreload" href="../src/scene/sea.js">
+<link rel="modulepreload" href="../src/scene/sky.js">
+<link rel="modulepreload" href="../src/ui/book.js">
+<link rel="modulepreload" href="../src/data/sources.js">
+<link rel="modulepreload" href="../src/ui/map.js">
+<link rel="modulepreload" href="../src/ui/panels.js">
+<link rel="modulepreload" href="../src/ui/seek.js">
+<link rel="modulepreload" href="../src/ui/harbour.js">
+<link rel="modulepreload" href="../src/data/facts/big-temple.js">
+<link rel="modulepreload" href="../src/engine/lamps.js">
+<link rel="modulepreload" href="../src/scene/shrine/index.js">
+<link rel="modulepreload" href="../src/scene/shrine/walls.js">
+<link rel="modulepreload" href="../src/scene/shrine/figures.js">
+<link rel="modulepreload" href="../src/scene/shrine/look.js">
+<link rel="modulepreload" href="../src/scene/shrine/murals.js">
+<link rel="modulepreload" href="../src/data/murals.js">
+<link rel="modulepreload" href="../src/ui/doorway.js">
+</head>
+<body>
+  <main>
+    <h1>hi</h1>
+    <p id="told"></p>
+    <canvas aria-hidden="true"></canvas>
+    <!-- the script adds a button over everyone who can talk -->
+    <div id="says" role="status"></div>
+    <button id="leave" type="button" hidden aria-label="Back to the shore">←<span> <span lang="ta">கடற்கரை</span> Back to the shore</span></button>
+    <button id="left" class="turn" type="button" hidden aria-label="Look left"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20 6 10 16l10 10"/></svg></button>
+    <button id="right" class="turn" type="button" hidden aria-label="Look right"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m12 6 10 10-10 10"/></svg></button>
+    <p id="hint" hidden><span lang="ta">இழுத்துச் சுற்றிப் பாருங்கள்</span> Drag to look around</p>
+    <button id="lore" class="tool" type="button" aria-label="The palm-leaf book" aria-expanded="false" aria-controls="facts">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path class="ink" d="M16 8.500C12.500 5.500 8 5.200 4 6v18.500c4-.8 8.500-.4 12 2.500 3.500-2.900 8-3.300 12-2.500V6c-4-.8-8.500-.5-12 2.500Z"/><path d="M16 8.500V27M8 11.500l4 .8M8 16l4 .8M24 11.500l-4 .8M24 16l-4 .8"/></svg>
+      <span id="count" aria-hidden="true"></span>
+    </button>
+    <section id="facts" aria-labelledby="facts-name" hidden>
+      <h2 id="facts-name"><b lang="ta">ஓலைச்சுவடி</b>The palm-leaf book</h2>
+      <button class="shut" type="button" aria-label="Close book">×</button>
+      <p>Touch things in the scene. Every new piece of history fills a leaf, and a full book holds a surprise.</p>
+      <p class="tally"><span id="tally"></span><progress id="bar" aria-labelledby="tally"></progress></p>
+      <p class="acts"><button id="replay" type="button">See the festival again</button><button id="reveal" type="button" aria-pressed="false">Show everything</button><button id="again" type="button">Start again</button></p>
+      <div id="leaves"></div>
+    </section>
+    <button id="map" class="tool" type="button" aria-label="Map of the Chola world" aria-expanded="false" aria-controls="chart">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path class="ink" d="m4.500 8 7.500-3 8 3.200L27.500 5v19L20 27l-8-3-7.500 3Z"/><path d="M12 5v19M20 8.200V27"/></svg>
+    </button>
+    <section id="chart" aria-labelledby="chart-name" hidden>
+      <h2 id="chart-name"><b lang="ta">தஞ்சையிலிருந்து கடல் வழியே</b>From Thanjavur, across the sea</h2>
+      <button class="shut" type="button" aria-label="Close map">×</button>
+      <svg viewBox="0 0 820 480" aria-hidden="true"></svg>
+      <div id="tells" aria-live="polite"></div>
+      <p class="key"></p>
+      <ul id="places"></ul>
+      <p class="source">Coastlines: Natural Earth. Sea routes are sketched, not exact. The instruments are documented for the period, Srivijaya's from the carvings of Borobudur in Java; the tunes are new. Dress is drawn from general knowledge of the period.</p>
+    </section>
+    <button id="book" class="tool" type="button" aria-label="Who came across the sea" aria-expanded="false" aria-controls="roll">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path class="ink" d="M5 19.500h22l-4 6.500H9Z"/><path d="M15.500 19V5M15.500 6.500q8.500 4 8 10h-8M12.500 9.500q-5 3-5.500 7h5.500"/></svg>
+    </button>
+    <button id="sky" class="tool" type="button" aria-label="Night view" aria-pressed="false">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path class="ink off" d="M20.8 5.2C13.5 7 10.4 15.4 14.5 21.2c2.700 3.900 7.600 5.200 11.900 3.500C22.600 29.400 14.600 30.100 9.400 25.200 3.700 19.800 4.400 10.900 10.500 6.700 13.600 4.600 17.300 4.100 20.800 5.200Z"/><g class="on"><circle class="ink" cx="16" cy="16" r="6.200"/><path d="M16 3.200v3.400M16 25.500v3.300M3.300 16h3.300M25.400 16h3.400M7 7.200l2.300 2.300M22.700 22.600l2.400 2.400M25 7l-2.400 2.400M9.300 22.700 7 25"/></g></svg>
+    </button>
+    <div id="roll" hidden>
+      <p><b lang="ta">கடல் வழி வந்தவர்கள்</b> Who came by sea</p>
+      <ul></ul>
+    </div>
+    <button id="sound" class="tool" type="button" aria-label="Sound" aria-pressed="false">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path class="ink" d="M4 12.5 9.6 12 16.2 6.2 15.8 26 9.3 20.4 4.3 20Z"/><g class="on"><path d="M20 12.2q3 3.6.2 8" stroke="#e8274b"/><path d="M24 8.6q5.4 7.2.3 15" stroke="#00a9b8"/></g><path class="off" d="m20.5 12.5 7.2 7.4m.2-7.6-7.3 7.5" stroke="#e8274b"/></svg>
+    </button>
+  </main>
+</body>
+</html>
