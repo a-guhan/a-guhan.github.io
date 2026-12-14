@@ -7,7 +7,7 @@ export const SOURCES = {
   smithsonian: { title: 'Smithsonian, on the ships of Siraf', url: 'https://asia-archive.si.edu/wp-content/uploads/2017/10/09Hsieh.pdf' },
   'takua-pa': { title: 'DHARMA project, the Takua Pa inscription', url: 'https://dharmalekha.info/texts/INSPallava00148' },
   kayal: { title: 'Horse trade at Kayal, c. 1200 to 1500', url: 'https://www.academia.edu/15446245/Horse_trade_at_Kayal_c_1200_1500_A_D' },
-  polo: { title: 'The Book of Ser Marco Polo, trans. Yule and Cordier', url: 'https://dsr.nii.ac.jp/toyobunko/III-2-F-c-30/V-2/page-hr/0387.html.en' },
+  polo: { title: 'The Book of Ser Marco Polo, trans. Yule and Cordier', url: 'https://www.gutenberg.org/ebooks/12410' },
   sahapedia: { title: 'Sahapedia, the great Chola temples', url: 'https://sahapedia.org/the-chola-temples' },
   smarthistory: { title: 'Smarthistory, Shiva as Lord of the Dance', url: 'https://smarthistory.org/shiva-as-lord-of-the-dance-nataraja' },
   christies: { title: "Christie's, notes on a Sri Lankan Hindu bronze", url: 'https://www.christies.com.cn/en/lot/lot-5715964' },

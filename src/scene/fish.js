@@ -25,7 +25,7 @@ export const drawFish = (g, [a, b], k) => { // nose to the right, 100 by 70
 export const showFish = () => shoal.forEach(f => {
   const p = still.matches ? { t: .5, x: W * [.16, .4, .86][f.i], y: H * [.8, .9, .84][f.i], tilt: 0 } : whereFish(f);
   if (p.t < 0) return;
-  if (p.t >= 1 && !f.wet) { f.wet = true; if (heard()) band.splash(Math.max(-.9, Math.min(.9, p.x / W * 2 - 1)), .16, 1300, .35); }
+  if (p.t >= 1 && !f.wet) { f.wet = true; if (heard()) band.splash(Math.max(-.9, Math.min(.9, p.x / W * 2 - 1)), .06, 1000, .35); }
   if (p.t > 1.3) return leap(f, clock + .8 + Math.random() * 4.5);
   const water = H * f.y, s = size * 1.05;
   if (p.t < 1) { screen.save(); if (!still.matches) { screen.beginPath(); screen.rect(0, 0, W, water); screen.clip(); } screen.translate(p.x, p.y); screen.scale(f.way, 1); screen.rotate(p.tilt); screen.drawImage(fishes[f.i][beat % 3].canvas, -50 * s, -35 * s, 100 * s, 70 * s); screen.restore(); }

@@ -23,6 +23,12 @@ export const cast = [
   { name: 'Ship', says: () => trip.lines[now() < trip.stops ? 0 : now() < trip.leaves ? 1 : 2], pair: () => PAIR[trip.mood], box: () => ship && [ship.x, line - 118 * size, 350, 260] },
   ...shoal.map(f => ({ name: 'Fish', says: () => ship ? ['கப்பலைக் காணத் துள்ளிக் குதிக்கிறேன்', 'I am leaping up to see the boat'] : ['கப்பல் வருகிறதா என்று பார்க்கிறேன்', 'I am looking out for the boat'], focus: () => { if (clock < f.start) leap(f, clock); },
     box: () => { if (still.matches) return stillFish(f); const p = whereFish(f); return p.t > 0 && p.t < 1 && [p.x, p.y, 125, 110]; } })),
-  ...divers.map(d => ({ name: 'Pearl diver', says: () => given(d) > 0 ? ['என் முத்து கப்பலில் செல்கிறது', 'My pearl is going with the ship'] : phase(d) >= 7.5 ? ['முத்து கிடைத்துவிட்டது!', 'I found a pearl!'] : ['முத்துக் குளிக்கிறேன்', 'I am diving for pearls'], box: () => [W * d.x, H * d.y - 32 * size, 100, 92] })),
+  ...divers.map(d => ({ name: 'Pearl diver', says: () => {
+    const p = phase(d);
+    return given(d) > 0 ? ['நான் எடுத்த முத்து கப்பலில் செல்கிறது', 'The pearl I found is sailing with the ship']
+      : p < 3 ? ['மூச்சை நன்றாக இழுத்துக்கொண்டு மூழ்கப் போகிறேன்', 'One deep breath, and down I go']
+      : p < 7.5 ? ['கடலடியில் சிப்பிகளை வலைப்பையில் சேர்க்கிறேன்', 'I am filling my net bag with oysters on the sea floor']
+      : ['சிப்பிக்குள் முத்து இருந்தது!', 'There was a pearl inside my oyster!'];
+  }, box: () => [W * d.x, H * d.y - 32 * size, 100, 92] })),
 ];
 export const subjectOf = who => who.name === 'Ship' ? trip.key : who.name; // the ship's facts belong to whoever is aboard

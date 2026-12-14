@@ -7,7 +7,7 @@ export const orchestra = ctx => {
   const node = (type, set) => { const a = ctx['create' + type](); for (const [k, v] of Object.entries(set)) a[k] instanceof AudioParam ? a[k].value = v : a[k] = v; return a; };
   const chain = (...l) => l.reduce((a, b) => (a.connect(b), b));
   // two swells that drift in and out of step
-  [['lowpass', 380, .36, .13, .07], ['bandpass', 1300, .04, .026, .11]].forEach(([type, frequency, level, swing, speed]) => {
+  [['lowpass', 340, .2, .08, .07], ['bandpass', 1000, .014, .009, .11]].forEach(([type, frequency, level, swing, speed]) => {
     const src = node('BufferSource', { buffer: noise, loop: true }), g = node('Gain', { gain: level }), lfo = node('Oscillator', { frequency: speed });
     chain(src, node('BiquadFilter', { type, frequency, Q: .5 }), g, out); chain(lfo, node('Gain', { gain: swing })).connect(g.gain); src.start(); lfo.start();
   });
@@ -23,12 +23,12 @@ export const orchestra = ctx => {
   const pluck = (hz, [hold, soft]) => { // a plucked string, worked out sample by sample
     const size = Math.round(rate / hz), b = ctx.createBuffer(1, rate * 3, rate), d = b.getChannelData(0); let last = 0;
     for (let i = 0; i < size; i++) d[i] = last = last * soft + (Math.random() * 2 - 1) * (1 - soft);
-    for (let i = size; i < d.length; i++) d[i] = hold * (d[i - size] * .5 + d[i - size + 1 - (i === size ? 0 : 0)] * .5);
+    for (let i = size; i < d.length; i++) d[i] = hold * (d[i - size] * .5 + d[i - size + 1] * .5);
     const top = d.reduce((m, v) => Math.max(m, Math.abs(v)), 0); for (let i = 0; i < d.length; i++) d[i] *= Math.min(1, (d.length - i) / rate) / top; return b;
   };
   const stages = Object.fromEntries(Object.entries(MUSIC).map(([name, m]) => { const g = node('Gain', { gain: 0 }); g.connect(out); chain(g, node('Gain', { gain: .5 }), echo); return [name, { ...m, name, g, sound: m.string && pluck(m.root, m.string), next: 0, line: 0 }]; }));
   let playing = null;
-  const note = (st, step, at, long) => {
+  const note = (st, step, at, long, was = step) => { // was: the step before, which a vina slides from
     const ratio = 2 ** (st.cents[step] / 1200), g = node('Gain', { gain: 0 }); g.connect(st.g);
     if (st.bars) { // wooden bars, struck softly
       [[1, 1, .75], [3.93, .2, .16], [9.2, .05, .05]].forEach(([r, loud, dies]) => { const o = node('Oscillator', { frequency: st.root * ratio * r }), q = node('Gain', { gain: 0 }); q.gain.setValueAtTime(0, at); q.gain.linearRampToValueAtTime(loud * st.level, at + .008); q.gain.exponentialRampToValueAtTime(.0001, at + dies); chain(o, q, g); o.start(at); o.stop(at + dies); }); g.gain.value = 1; return;
@@ -36,6 +36,10 @@ export const orchestra = ctx => {
     if (st.pair) { const two = node('BufferSource', { buffer: st.sound, playbackRate: ratio * st.pair }); two.connect(g); two.start(at + .012); } // strings tuned in pairs
     const src = node('BufferSource', { buffer: st.sound }); src.playbackRate.value = ratio;
     if (st.bend && long >= 1) { src.playbackRate.setValueAtTime(ratio * st.bend, at); src.playbackRate.linearRampToValueAtTime(ratio, at + .16); }
+    if (st.glide) { // the finger slides along the string, and on long notes rocks upon the fret
+      const from = 2 ** (st.cents[was] / 1200), rate = src.playbackRate; rate.setValueAtTime(was === step ? ratio * .985 : from + (ratio - from) * .35, at); rate.setTargetAtTime(ratio, at + .02, .045);
+      if (long >= 1.5) { const rock = node('Oscillator', { frequency: 4.6 }), deep = node('Gain', { gain: 0 }); deep.gain.setValueAtTime(0, at + .5); deep.gain.linearRampToValueAtTime(ratio * .007, at + 1); rock.connect(deep); deep.connect(rate); rock.start(at); rock.stop(at + long * st.beat + 1); }
+    }
     g.gain.setValueAtTime(st.level * (.8 + Math.random() * .3), at); g.gain.setValueAtTime(st.level * .8, at + Math.max(.5, long * st.beat)); g.gain.linearRampToValueAtTime(0, at + Math.max(.5, long * st.beat) + 1.1); src.connect(g); src.start(at);
   };
   const breathe = (st, line, at) => { // a bamboo flute, following the tune with fewer, longer notes
@@ -44,8 +48,15 @@ export const orchestra = ctx => {
     for (const [step, long] of line) { if (long >= 1) { hz = st.root * (st.root < 280 ? 2 : 1) * 2 ** (st.cents[step] / 1200); o.frequency.setTargetAtTime(hz, at, .035); tone.frequency.setTargetAtTime(hz * 2, at, .035); g.gain.setTargetAtTime(st.flute, at, .09); g.gain.setTargetAtTime(st.flute * .55, at + long * st.beat * .75, .1); } at += long * st.beat; }
     g.gain.setTargetAtTime(0, at - .1, .22); chain(sing, node('Gain', { gain: 5 }), o.detune); chain(o, node('BiquadFilter', { type: 'lowpass', frequency: 1800 }), g, st.g); chain(air, tone, hush, g); [o, sing, air].forEach(v => { v.start(first); v.stop(at + 1.6); });
   };
+  const sing = (st, line, at) => { // a few low voices humming the line together, sliding from note to note
+    const g = node('Gain', { gain: 0 }), mouth = node('BiquadFilter', { type: 'lowpass', frequency: 620, Q: .6 }), chest = node('BiquadFilter', { type: 'peaking', frequency: 420, Q: 1.2, gain: 5 }), waver = node('Oscillator', { frequency: 4.9 }), sway = node('Gain', { gain: 7 }), first = at;
+    const voices = [-7, 0, 6].map(detune => node('Oscillator', { type: 'sawtooth', detune })); let end = at;
+    for (const [step, long] of line) { for (const v of voices) { const hz = st.root * 2 ** (st.cents[step] / 1200); end === first ? v.frequency.setValueAtTime(hz, end) : v.frequency.setTargetAtTime(hz, end - .04, .06); } g.gain.setTargetAtTime(st.choir * (long >= 1 ? 1 : .8), end, .22); end += long * st.beat; }
+    g.gain.setTargetAtTime(0, end - .7, .35); waver.connect(sway);
+    for (const v of voices) { sway.connect(v.detune); v.connect(chest); v.start(first); v.stop(end + 2); } waver.start(first); waver.stop(end + 2); chain(chest, mouth, g, st.g);
+  };
   const thump = (st, at, kind) => { // 1, 0: frame drum, low and rim. 2: big drum. 3, 4: the small waisted drum, whose pitch bends
-    if (kind > 1) { const [a, b, loud, dies] = [, , [96, 64, .2, .5], [250, 300, .06, .16], [215, 330, .075, .26]][kind], o = node('Oscillator', { frequency: a }), g = node('Gain', { gain: 0 }); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(loud, at + .006); g.gain.exponentialRampToValueAtTime(.0001, at + dies); o.frequency.setValueAtTime(a, at); o.frequency.exponentialRampToValueAtTime(b, at + dies * .7); chain(o, g, st.g); o.start(at); o.stop(at + dies + .05); return; }
+    if (kind > 1) { const [a, b, loud, dies] = [, , [96, 64, .2, .5], [250, 300, .06, .16], [215, 330, .075, .26]][kind], o = node('Oscillator', { frequency: a }), g = node('Gain', { gain: 0 }); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(loud * (st.soft || 1), at + .006); g.gain.exponentialRampToValueAtTime(.0001, at + dies); o.frequency.setValueAtTime(a, at); o.frequency.exponentialRampToValueAtTime(b, at + dies * .7); chain(o, g, st.g); o.start(at); o.stop(at + dies + .05); return; }
     const deep = kind;
     const o = node('Oscillator', { frequency: deep ? 112 : 260 }), g = node('Gain', { gain: 0 }); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(deep ? .2 : .06, at + .005); g.gain.exponentialRampToValueAtTime(.0001, at + (deep ? .34 : .09)); o.frequency.setValueAtTime(deep ? 112 : 260, at); o.frequency.exponentialRampToValueAtTime(deep ? 62 : 210, at + .12); chain(o, g, st.g); o.start(at); o.stop(at + .4);
   };
@@ -59,17 +70,19 @@ export const orchestra = ctx => {
     play(until = ctx.currentTime + 1.5) { // keep a phrase or so written ahead
       const st = playing; if (!st) return; if (st.next < ctx.currentTime) st.next = ctx.currentTime + .1;
       while (st.next < until) {
-        const line = st.lines[st.line]; let at = st.next, beats = 0; st.line = (st.line + 1 + Math.floor(Math.random() * (st.lines.length - 1))) % st.lines.length;
-        for (const [step, long] of line) { note(st, step, at, long); if (st.bars && step + 1 < st.cents.length) note(st, step > 2 ? step - 2 : step + 2, at + st.beat / 2, 1); at += long * st.beat; beats += long; }
-        if (st.drum) for (let b = 0; b < beats; b += 4) st.drum.forEach(([q, deep]) => b + q < beats && thump(st, st.next + (b + q) * st.beat, deep));
-        if (st.flute && (st.turn = !st.turn)) breathe(st, line, st.next);
-        st.next = at + (st.bars ? 0 : st.beat * 1.5);
+        const start = st.next, line = st.lines[st.line], beats = line.reduce((sum, [, long]) => sum + long, 0), voices = st.choir && (st.turn = !st.turn) === false; let at = start, was;
+        if (voices) { sing(st, line, start); [0, beats / 2].forEach(b => note(st, b ? 5 : 2, start + b * st.beat, 2)); } // the vina only marks the time while they sing
+        else for (const [step, long] of line) { note(st, step, at, long, was); was = step; if (st.bars && step + 1 < st.cents.length) note(st, step > 2 ? step - 2 : step + 2, at + st.beat / 2, 1); at += long * st.beat; }
+        if (st.drum && (voices || !st.choir)) for (let b = 0; b < beats; b += st.choir ? 8 : 4) st.drum.forEach(([q, kind]) => b + q < beats && thump(st, start + (b + q) * st.beat, kind));
+        if (st.flute && (st.turn = !st.turn)) breathe(st, line, start);
+        if (!st.choir) st.line = (st.line + 1 + Math.floor(Math.random() * (st.lines.length - 1))) % st.lines.length; else if (voices) st.line = (st.line + 1) % st.lines.length; // a hymn keeps its order
+        st.next = start + (beats + (st.bars ? 0 : st.choir ? .5 : 1.5)) * st.beat;
       }
     },
     fade(to, over) { const g = out.gain, at = ctx.currentTime; g.cancelScheduledValues(at); g.setValueAtTime(g.value, at); g.linearRampToValueAtTime(to, at + over); },
     conch() { // blown as the ship comes in
       const at = ctx.currentTime + .2, long = 4.2, g = node('Gain', { gain: 0 }), low = node('BiquadFilter', { type: 'lowpass', frequency: 500, Q: 2 }), shake = node('Oscillator', { frequency: 5 }), depth = node('Gain', { gain: 2.2 });
-      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.085, at + .9); g.gain.setValueAtTime(.085, at + 2.8); g.gain.linearRampToValueAtTime(0, at + long);
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.045, at + .9); g.gain.setValueAtTime(.045, at + 2.8); g.gain.linearRampToValueAtTime(0, at + long);
       low.frequency.setValueAtTime(350, at); low.frequency.linearRampToValueAtTime(1000, at + 1.2); low.frequency.linearRampToValueAtTime(400, at + long);
       for (const [ratio, type] of [[1, 'sawtooth'], [1.004, 'triangle']]) { const o = node('Oscillator', { type, frequency: 185 * ratio }); o.frequency.setValueAtTime(185 * ratio, at); o.frequency.exponentialRampToValueAtTime(196.2 * ratio, at + .8); shake.connect(depth); depth.connect(o.frequency); o.connect(low); o.start(at); o.stop(at + long); }
       chain(low, g, far); shake.start(at); shake.stop(at + long);

@@ -33,5 +33,5 @@ export const row = () => { // once per pull of the oars, louder as the ship near
   const pull = Math.floor(clock * 2.6 / (Math.PI * 2)); if (pull === stroke) return; stroke = pull;
   if (!ship || ship.rowing < .4 || !heard()) return;
   const pan = Math.max(-.9, Math.min(.9, ship.x / W * 2 - 1)), near = Math.max(.15, 1 - Math.abs(pan) * .8);
-  band.splash(pan, .42 * near, 620, .8); if (Math.random() < .3) band.creak(pan, .2 * near);
+  band.splash(pan, .16 * near, 520, .9); if (Math.random() < .2) band.creak(pan, .07 * near);
 };
